@@ -1,19 +1,20 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, useCallback, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { ProgressTracker, AnimatedProgressBar } from '@/components/ProgressTracker';
+import { IndeterminateProgressBar } from '@/components/ProgressTracker';
 import ConnectWithMeSection from '@/components/ConnectWithMeSection';
 import FloatingConnectButton from '@/components/FloatingConnectButton';
 import ConsultationModal from '@/components/ConsultationModal';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import Footer from '@/components/Footer';
 import {
-  ArrowLeft, Clock, DollarSign, BarChart3, Loader2, Lightbulb, Mail, Megaphone,
-  MessageCircle, Users, Settings, CalendarCheck, CheckCircle2, ChevronUp, Share2
+  ArrowLeft, Clock, DollarSign, BarChart3, Lightbulb, Mail, Megaphone,
+  MessageCircle, Users, Settings, CalendarCheck, CheckCircle2, Share2,
+  AlertTriangle, Circle, Hexagon, Star, RefreshCw, ChevronUp
 } from 'lucide-react';
 
 interface Recommendation {
@@ -43,6 +44,66 @@ interface FormData {
   additionalInfo?: string;
 }
 
+const easeOut = [0.23, 1, 0.32, 1] as const;
+
+const categoryStyles: Record<string, string> = {
+  marketing: 'bg-amber-500/10 text-amber-800 dark:text-amber-300',
+  analytics: 'bg-sky-500/10 text-sky-800 dark:text-sky-300',
+  operations: 'bg-zinc-500/10 text-zinc-700 dark:text-zinc-300',
+  automation: 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-300',
+  customer: 'bg-rose-500/10 text-rose-800 dark:text-rose-300',
+  sales: 'bg-orange-500/10 text-orange-800 dark:text-orange-300',
+  finance: 'bg-teal-500/10 text-teal-800 dark:text-teal-300',
+};
+
+function getCategoryClass(category: string) {
+  const key = Object.keys(categoryStyles).find((k) =>
+    category.toLowerCase().includes(k)
+  );
+  return key ? categoryStyles[key] : 'bg-tertiary text-secondary';
+}
+
+function ResultsSkeleton() {
+  return (
+    <div className="min-h-[100dvh] bg-secondary">
+      <div className="max-w-5xl mx-auto px-4 pt-28 pb-16">
+        <div className="mb-10 max-w-xl">
+          <div className="h-3 w-24 skeleton-shimmer rounded mb-4" />
+          <div className="h-10 w-full max-w-md skeleton-shimmer rounded-lg mb-3" />
+          <div className="h-4 w-3/4 skeleton-shimmer rounded mb-8" />
+          <IndeterminateProgressBar className="max-w-xs mb-3" />
+          <p className="text-sm text-secondary" aria-live="polite">
+            Building your recommendations…
+          </p>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          {[0, 1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="rounded-2xl border border-primary bg-primary p-6 space-y-4"
+            >
+              <div className="flex gap-3 items-center">
+                <div className="w-10 h-10 rounded-xl skeleton-shimmer" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-4 w-2/3 skeleton-shimmer rounded" />
+                  <div className="h-3 w-1/3 skeleton-shimmer rounded" />
+                </div>
+              </div>
+              <div className="h-3 w-full skeleton-shimmer rounded" />
+              <div className="h-3 w-5/6 skeleton-shimmer rounded" />
+              <div className="h-3 w-4/6 skeleton-shimmer rounded" />
+              <div className="flex gap-2 pt-2">
+                <div className="h-6 w-16 skeleton-shimmer rounded-full" />
+                <div className="h-6 w-20 skeleton-shimmer rounded-full" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ResultsContent() {
   const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
   const [businessDescription, setBusinessDescription] = useState('');
@@ -50,143 +111,128 @@ function ResultsContent() {
   const [formData, setFormData] = useState<FormData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [progress, setProgress] = useState(0);
-  const [currentStep, setCurrentStep] = useState(0);
   const [showConsultationModal, setShowConsultationModal] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  const [statusLine, setStatusLine] = useState('Reading your business…');
 
   const searchParams = useSearchParams();
   const router = useRouter();
+  const reduceMotion = useReducedMotion();
 
-  const progressSteps = [
-    { id: 'analyzing', label: 'Analyzing', description: 'Processing your business' },
-    { id: 'generating', label: 'Generating', description: 'Creating recommendations' },
-    { id: 'complete', label: 'Complete', description: 'Results ready' }
-  ];
-  
+  const fetchRecommendations = useCallback(
+    async (description: string, structured?: boolean, parsedForm?: FormData) => {
+      try {
+        setLoading(true);
+        setError('');
+        setStatusLine('Reading your business…');
+
+        const statusTimers = [
+          setTimeout(() => setStatusLine('Matching tools to your needs…'), 900),
+          setTimeout(() => setStatusLine('Prioritizing by cost and effort…'), 2200),
+        ];
+
+        const requestBody = {
+          businessDescription: description,
+          ...(structured && { structured, formData: parsedForm }),
+        };
+
+        const response = await fetch('/api/recommendations', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(requestBody),
+        });
+
+        statusTimers.forEach(clearTimeout);
+
+        if (!response.ok) {
+          throw new Error('Failed to fetch recommendations');
+        }
+
+        const data = await response.json();
+        setRecommendations(data.recommendations || []);
+        setStatusLine('Ready');
+        setLoading(false);
+      } catch (err) {
+        console.error('Error fetching recommendations:', err);
+        setError('We could not generate recommendations. Check your connection and try again.');
+        setLoading(false);
+      }
+    },
+    []
+  );
+
   useEffect(() => {
     const description = searchParams.get('business');
     const structured = searchParams.get('structured') === 'true';
     const formDataStr = searchParams.get('formData');
-    
+
     if (!description) {
-      router.push('/');
+      router.push('/?needBusiness=1');
       return;
     }
-    
+
     setBusinessDescription(description);
     setIsStructuredData(structured);
-    
+
     if (structured && formDataStr) {
       try {
         const parsedFormData = JSON.parse(formDataStr);
         setFormData(parsedFormData);
         fetchRecommendations(description, structured, parsedFormData);
-      } catch (error) {
-        console.error('Failed to parse form data:', error);
+      } catch {
         fetchRecommendations(description);
       }
     } else {
       fetchRecommendations(description);
     }
-  }, [searchParams, router]);
+  }, [searchParams, router, fetchRecommendations]);
 
-  const fetchRecommendations = async (description: string, structured?: boolean, formData?: FormData) => {
-    try {
-      setLoading(true);
-      setCurrentStep(0);
-      
-      // Simulate progress updates
-      const progressInterval = setInterval(() => {
-        setProgress(prev => {
-          const newProgress = prev + Math.random() * 15;
-          if (newProgress >= 90) {
-            clearInterval(progressInterval);
-            return 90;
-          }
-          return newProgress;
-        });
-      }, 200);
-
-      // Simulate step progression
-      setTimeout(() => setCurrentStep(1), 1000);
-      setTimeout(() => setCurrentStep(2), 2000);
-
-      const requestBody = {
-        businessDescription: description,
-        ...(structured && { structured, formData })
-      };
-
-      const response = await fetch('/api/recommendations', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(requestBody),
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch recommendations');
-      }
-
-      const data = await response.json();
-      setRecommendations(data.recommendations);
-      setProgress(100);
-      
-      setTimeout(() => {
-        setLoading(false);
-        setProgress(0);
-      }, 500);
-    } catch (err) {
-      setError('Failed to generate recommendations. Please try again.');
-      console.error('Error fetching recommendations:', err);
-      setLoading(false);
-    }
-  };
-
-  const getCategoryColor = () => {
-    return 'bg-tertiary text-secondary';
-  };
+  useEffect(() => {
+    const onScroll = () => setShowScrollTop(window.scrollY > 480);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const getDifficultyConfig = (difficulty: string) => {
     const configs = {
-      'Easy': {
+      Easy: {
         bg: 'bg-emerald-500/10',
         text: 'text-emerald-700 dark:text-emerald-400',
-        icon: '✓',
-        label: 'Easy to implement'
+        Icon: CheckCircle2,
+        label: 'Easy to implement',
       },
-      'Medium': {
+      Medium: {
         bg: 'bg-amber-500/10',
         text: 'text-amber-700 dark:text-amber-400',
-        icon: '◆',
-        label: 'Moderate difficulty'
+        Icon: Hexagon,
+        label: 'Moderate difficulty',
       },
-      'Advanced': {
+      Advanced: {
         bg: 'bg-red-500/10',
         text: 'text-red-600 dark:text-red-400',
-        icon: '★',
-        label: 'Advanced implementation'
+        Icon: Star,
+        label: 'Advanced implementation',
       },
     };
-    return configs[difficulty as keyof typeof configs] || {
-      bg: 'bg-tertiary',
-      text: 'text-secondary',
-      icon: '○',
-      label: difficulty
-    };
+    return (
+      configs[difficulty as keyof typeof configs] || {
+        bg: 'bg-tertiary',
+        text: 'text-secondary',
+        Icon: Circle,
+        label: difficulty,
+      }
+    );
   };
 
-  const sortRecommendationsByDifficulty = (recommendations: Recommendation[]) => {
-    const difficultyOrder = { 'Easy': 1, 'Medium': 2, 'Advanced': 3, 'High': 3 };
-    
-    return [...recommendations].sort((a, b) => {
+  const sortRecommendationsByDifficulty = (recs: Recommendation[]) => {
+    const difficultyOrder = { Easy: 1, Medium: 2, Advanced: 3, High: 3 };
+    return [...recs].sort((a, b) => {
       const aOrder = difficultyOrder[a.difficulty as keyof typeof difficultyOrder] || 4;
       const bOrder = difficultyOrder[b.difficulty as keyof typeof difficultyOrder] || 4;
       return aOrder - bOrder;
     });
   };
 
-  // Map keywords/categories to icons for recommendations
   const getRecommendationIcon = (rec: Recommendation) => {
     const title = rec.title.toLowerCase();
     const category = rec.category.toLowerCase();
@@ -203,148 +249,121 @@ function ResultsContent() {
     if (category.match(/analytics/)) return BarChart3;
     if (category.match(/marketing/)) return Megaphone;
     if (category.match(/customer/)) return Users;
-    if (category.match(/operations/)) return Settings;
-    if (category.match(/automation/)) return Settings;
+    if (category.match(/operations|automation/)) return Settings;
     return Lightbulb;
   };
 
-  const getSuggestedTools = (recommendation: Recommendation) => {
-    // Use the AI-generated suggested tools from the recommendation
-    return recommendation.suggestedTools || [];
-  };
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleConnectClick = () => {
-    setShowConsultationModal(true);
+  const handleRetry = () => {
+    if (isStructuredData && formData) {
+      fetchRecommendations(businessDescription, true, formData);
+    } else {
+      fetchRecommendations(businessDescription);
+    }
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-secondary flex items-center justify-center px-4 relative overflow-hidden">
-        {/* Ambient gradient orbs */}
-        <div className="absolute top-[10%] left-[8%] w-[24rem] h-[24rem] rounded-full bg-blue-500/[0.05] blur-[80px] pointer-events-none" aria-hidden="true" />
-        <div className="absolute bottom-[5%] right-[5%] w-[28rem] h-[28rem] rounded-full bg-violet-500/[0.04] blur-[90px] pointer-events-none" aria-hidden="true" />
-
-        {/* Dot grid texture */}
-        <div
-          className="absolute inset-0 pointer-events-none opacity-[0.03]"
-          style={{
-            backgroundImage: 'radial-gradient(circle at 1px 1px, rgb(var(--color-text-primary)) 0.5px, transparent 0)',
-            backgroundSize: '24px 24px',
-          }}
-          aria-hidden="true"
-        />
-
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center max-w-sm sm:max-w-md w-full relative"
-        >
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-          >
-            <Loader2 className="w-12 h-12 sm:w-16 sm:h-16 text-accent mx-auto mb-4 sm:mb-6" />
-          </motion.div>
-
-          <motion.h2
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.3 }}
-            className="text-2xl sm:text-3xl font-bold text-primary mb-3 sm:mb-4 font-hero tracking-[-0.02em]"
-          >
-            Analyzing your business...
-          </motion.h2>
-
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5 }}
-            className="text-secondary mb-6 sm:mb-8 text-sm sm:text-base"
-          >
-            Our AI is generating personalized recommendations for you.
-          </motion.p>
-
-          {/* Progress Tracker */}
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            transition={{ delay: 0.7 }}
-            className="mb-6 sm:mb-8"
-          >
-            <ProgressTracker steps={progressSteps} currentStep={currentStep} />
-          </motion.div>
-
-          {/* Animated Progress Bar */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.9 }}
-          >
-            <AnimatedProgressBar progress={progress} />
-          </motion.div>
-        </motion.div>
+      <div className="min-h-[100dvh] bg-secondary" aria-busy="true" aria-live="polite">
+        <div className="max-w-5xl mx-auto px-4 pt-28 pb-16">
+          <div className="mb-10 max-w-xl">
+            <p className="text-xs tracking-[0.18em] text-accent uppercase mb-3 font-semibold">
+              Analyzing
+            </p>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-primary font-hero tracking-[-0.03em] mb-2">
+              Building your roadmap
+            </h1>
+            <p className="text-secondary text-sm sm:text-base mb-6">{statusLine}</p>
+            <IndeterminateProgressBar className="max-w-xs" />
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            {[0, 1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="rounded-2xl border border-primary bg-primary p-6 space-y-4"
+                style={
+                  reduceMotion
+                    ? undefined
+                    : { animationDelay: `${i * 40}ms` }
+                }
+              >
+                <div className="flex gap-3 items-center">
+                  <div className="w-10 h-10 rounded-xl skeleton-shimmer" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 w-2/3 skeleton-shimmer rounded" />
+                    <div className="h-3 w-1/3 skeleton-shimmer rounded" />
+                  </div>
+                </div>
+                <div className="h-3 w-full skeleton-shimmer rounded" />
+                <div className="h-3 w-5/6 skeleton-shimmer rounded" />
+                <div className="h-3 w-4/6 skeleton-shimmer rounded" />
+                <div className="flex gap-2 pt-2">
+                  <div className="h-6 w-16 skeleton-shimmer rounded-full" />
+                  <div className="h-6 w-20 skeleton-shimmer rounded-full" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-secondary flex items-center justify-center px-4">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="text-center max-w-sm sm:max-w-md w-full"
-        >
-          <div className="w-16 h-16 sm:w-20 sm:h-20 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
-            <span className="text-red-600 dark:text-red-400 text-2xl sm:text-3xl">⚠️</span>
+      <div className="min-h-[100dvh] bg-secondary flex items-center justify-center px-4">
+        <div className="text-center max-w-md w-full">
+          <div className="w-14 h-14 bg-red-500/10 rounded-2xl flex items-center justify-center mx-auto mb-5">
+            <AlertTriangle className="w-7 h-7 text-red-600 dark:text-red-400" aria-hidden="true" />
           </div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-primary mb-3 sm:mb-4 font-hero tracking-[-0.02em]">Something went wrong</h2>
-          <p className="text-secondary mb-6 sm:mb-8 text-sm sm:text-base">{error}</p>
-          <Button
-            onClick={() => router.push('/')}
-            variant="primary"
-            className="px-6 sm:px-8 py-3 rounded-xl shadow-lg w-full sm:w-auto"
-          >
-            <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
-            Try Again
-          </Button>
-        </motion.div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-primary mb-3 font-hero tracking-[-0.02em]">
+            Something went wrong
+          </h1>
+          <p className="text-secondary mb-8 text-sm sm:text-base" role="alert">
+            {error}
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <Button onClick={handleRetry} variant="primary" className="rounded-xl">
+              <RefreshCw className="w-4 h-4 mr-2" />
+              Try again
+            </Button>
+            <Button onClick={() => router.push('/')} variant="secondary" className="rounded-xl">
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              New search
+            </Button>
+          </div>
+        </div>
       </div>
     );
   }
 
+  const sorted = sortRecommendationsByDifficulty(recommendations);
+
   return (
-    <div className="min-h-screen bg-secondary">
-      {/* Floating Header */}
-      <motion.header
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6 }}
-        className="fixed top-0 left-0 right-0 z-50 px-4 pt-4"
-      >
-        <div className="max-w-4xl mx-auto">
-          <div className="bg-primary/90 backdrop-blur-lg border border-primary rounded-full shadow-lg px-5 sm:px-6 lg:px-7">
+    <div className="min-h-[100dvh] bg-secondary">
+      <header className="fixed top-0 left-0 right-0 z-50 px-4 pt-4">
+        <div className="max-w-5xl mx-auto">
+          <div className="bg-primary/90 backdrop-blur-lg border border-primary rounded-full shadow-md px-5 sm:px-6">
             <div className="flex justify-between items-center py-2">
-              <motion.button
+              <button
+                type="button"
                 onClick={() => router.push('/')}
-                className="flex items-center gap-2.5 cursor-pointer"
+                className="flex items-center gap-2.5 cursor-pointer active:scale-[0.97] transition-transform duration-160"
+                aria-label="BrighterBiz.ai — home"
               >
-                <div className="w-8 h-8 bg-black dark:bg-white rounded-full flex items-center justify-center">
-                  <Lightbulb className="w-4.5 h-4.5 text-white dark:text-black" />
+                <div className="w-8 h-8 bg-zinc-950 dark:bg-zinc-100 rounded-full flex items-center justify-center">
+                  <Lightbulb className="w-4 h-4 text-white dark:text-zinc-950" />
                 </div>
-                <span className="text-base font-semibold text-primary tracking-[-0.01em]">BrighterBiz.ai</span>
-              </motion.button>
+                <span className="text-base font-semibold text-primary tracking-[-0.01em]">
+                  BrighterBiz.ai
+                </span>
+              </button>
               <div className="flex items-center gap-2">
                 <ThemeToggle />
                 <Button
                   onClick={() => router.push('/')}
                   variant="primary"
                   size="sm"
-                  className="rounded-full flex items-center gap-2"
+                  className="rounded-full"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   New Search
@@ -353,238 +372,215 @@ function ResultsContent() {
             </div>
           </div>
         </div>
-      </motion.header>
+      </header>
 
-      {/* Hero Section */}
-      <motion.section
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="max-w-4xl mx-auto text-center pt-24 md:pt-28 pb-6 sm:pb-8 px-4 relative overflow-hidden"
-      >
-        {/* Ambient gradient orbs */}
-        <div className="absolute top-0 left-[8%] w-[20rem] h-[20rem] rounded-full bg-blue-500/[0.05] blur-[80px] pointer-events-none" aria-hidden="true" />
-        <div className="absolute -bottom-16 right-[5%] w-[24rem] h-[24rem] rounded-full bg-violet-500/[0.04] blur-[90px] pointer-events-none" aria-hidden="true" />
+      <div className="max-w-5xl mx-auto px-4 pt-28 md:pt-32 pb-6">
+        <p className="text-xs tracking-[0.18em] text-accent uppercase mb-3 font-semibold">
+          Your Results
+        </p>
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-primary mb-3 leading-[1.08] tracking-[-0.035em] font-hero max-w-2xl">
+          AI recommendations for your business
+        </h1>
+        <p className="text-base text-secondary max-w-xl leading-relaxed mb-8">
+          Prioritized by ease of implementation — start at the top.
+        </p>
 
-        {/* Dot grid texture */}
-        <div
-          className="absolute inset-0 pointer-events-none opacity-[0.03]"
-          style={{
-            backgroundImage: 'radial-gradient(circle at 1px 1px, rgb(var(--color-text-primary)) 0.5px, transparent 0)',
-            backgroundSize: '24px 24px',
-          }}
-          aria-hidden="true"
-        />
-
-        <div className="relative">
-          <p className="text-xs tracking-[0.2em] text-accent uppercase mb-3 font-semibold">Your Results</p>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-primary mb-3 sm:mb-4 leading-[1.08] tracking-[-0.035em] font-hero">
-            AI Recommendations for Your Business
-          </h1>
-          <p className="text-base sm:text-lg text-secondary max-w-2xl mx-auto leading-relaxed">
-            Tailored solutions to help your business grow and improve your results.
-          </p>
-        </div>
-      </motion.section>
-
-      {/* Business Description */}
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3 }}
-        className="max-w-4xl mx-auto mb-6 sm:mb-8 px-4"
-      >
-        <p className="text-xs tracking-[0.2em] text-accent uppercase font-semibold text-center mb-3">Your Business</p>
-        <div className="bg-primary p-4 sm:p-5 rounded-2xl border border-primary shadow-sm hover:border-secondary transition-all duration-300">
+        {/* Business context */}
+        <div className="bg-primary p-5 sm:p-6 rounded-2xl border border-primary mb-10">
           {isStructuredData && formData ? (
-            <div className="space-y-3">
-              <div className="text-center mb-4">
-                <h3 className="text-lg sm:text-xl font-bold text-primary mb-2 font-display tracking-[-0.01em]">
+            <div className="space-y-4">
+              <div>
+                <h2 className="text-lg font-bold text-primary font-display tracking-[-0.01em] mb-2">
                   {formData.businessName}
-                </h3>
-                <div className="flex flex-wrap justify-center gap-2 mb-3">
-                  <span className="px-3 py-1 bg-accent/10 text-accent rounded-full text-xs font-medium">
+                </h2>
+                <div className="flex flex-wrap gap-2 text-xs">
+                  <span className="px-2.5 py-1 bg-accent/10 text-accent rounded-md font-medium">
                     {formData.businessType}
                   </span>
-                  <span className="px-3 py-1 bg-tertiary text-secondary rounded-full text-xs font-medium">
+                  <span className="px-2.5 py-1 bg-tertiary text-secondary rounded-md font-medium">
                     {formData.companySize} employees
                   </span>
-                  <span className="px-3 py-1 bg-tertiary text-secondary rounded-full text-xs font-medium">
+                  <span className="px-2.5 py-1 bg-tertiary text-secondary rounded-md font-medium">
                     {formData.monthlyRevenue}/month
                   </span>
                 </div>
               </div>
-              
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                 <div>
-                  <span className="font-medium text-primary">Primary Goals:</span>
-                  <div className="mt-1 flex flex-wrap gap-1">
-                    {formData.primaryGoals.map((goal: string, index: number) => (
-                      <span key={index} className="px-2 py-1 bg-tertiary text-secondary rounded text-xs">
+                  <span className="font-medium text-primary">Primary goals</span>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {formData.primaryGoals.map((goal) => (
+                      <span key={goal} className="px-2 py-0.5 bg-tertiary text-secondary rounded text-xs">
                         {goal}
                       </span>
                     ))}
                   </div>
                 </div>
-
                 <div>
-                  <span className="font-medium text-primary">Focus Areas:</span>
-                  <div className="mt-1 flex flex-wrap gap-1">
-                    {formData.focusAreas.map((area: string, index: number) => (
-                      <span key={index} className="px-2 py-1 bg-tertiary text-secondary rounded text-xs">
+                  <span className="font-medium text-primary">Focus areas</span>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {formData.focusAreas.map((area) => (
+                      <span key={area} className="px-2 py-0.5 bg-tertiary text-secondary rounded text-xs">
                         {area}
                       </span>
                     ))}
                   </div>
                 </div>
-
                 <div>
-                  <span className="font-medium text-primary">Budget:</span>
+                  <span className="font-medium text-primary">Budget</span>
                   <span className="ml-2 text-secondary">{formData.budget}/month</span>
                 </div>
-
                 <div>
-                  <span className="font-medium text-primary">Timeline:</span>
+                  <span className="font-medium text-primary">Timeline</span>
                   <span className="ml-2 text-secondary">{formData.timeline}</span>
                 </div>
               </div>
-
-              <div className="pt-2 border-t border-primary">
-                <p className="text-secondary text-sm italic">
-                  "{formData.businessDescription}"
-                </p>
-              </div>
+              <p className="text-secondary text-sm border-t border-primary pt-3">
+                {formData.businessDescription}
+              </p>
             </div>
           ) : (
-            <p className="text-primary text-sm sm:text-base font-semibold text-center break-words">
-              Your Business: <span className="text-accent">"{businessDescription}"</span>
+            <p className="text-primary text-sm sm:text-base">
+              <span className="text-secondary font-medium">You described: </span>
+              <span className="font-semibold">{businessDescription}</span>
             </p>
           )}
         </div>
-      </motion.div>
+      </div>
 
-      {/* Results Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 relative overflow-hidden">
-        {/* Atmospheric background */}
-        <div className="absolute top-[15%] right-[3%] w-[22rem] h-[22rem] rounded-full bg-blue-500/[0.04] blur-[80px] pointer-events-none" aria-hidden="true" />
-        <div className="absolute bottom-[20%] left-[5%] w-[18rem] h-[18rem] rounded-full bg-violet-500/[0.03] blur-[70px] pointer-events-none" aria-hidden="true" />
-        <div
-          className="absolute inset-0 pointer-events-none opacity-[0.02]"
-          style={{
-            backgroundImage: 'radial-gradient(circle at 1px 1px, rgb(var(--color-text-primary)) 0.5px, transparent 0)',
-            backgroundSize: '28px 28px',
-          }}
-          aria-hidden="true"
-        />
-        {/* Section Label */}
-        <div className="text-center mb-8 relative">
-          <p className="text-xs tracking-[0.2em] text-accent uppercase font-semibold">Recommendations</p>
-        </div>
-
-        {/* Recommendations Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 items-stretch">
-          {sortRecommendationsByDifficulty(recommendations).map((recommendation, index) => {
-            const Icon = getRecommendationIcon(recommendation);
-            const difficultyConfig = getDifficultyConfig(recommendation.difficulty);
-            return (
-              <motion.div
-                key={recommendation.id}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1, duration: 0.5 }}
-                className="h-full"
-              >
-                <Card className="bg-primary p-6 rounded-2xl border border-primary hover:border-secondary transition-all duration-300 flex flex-col h-full">
-                  {/* Card Header */}
-                  <div className="flex items-start justify-between gap-4 mb-4">
-                    <div className="flex items-center gap-3 flex-1">
-                      <div className="w-10 h-10 bg-accent/10 rounded-xl flex items-center justify-center text-accent flex-shrink-0">
-                        <Icon className="w-5 h-5" />
+      <main className="max-w-5xl mx-auto px-4 pb-12">
+        {sorted.length === 0 ? (
+          <div className="rounded-2xl border border-primary bg-primary p-10 text-center">
+            <Lightbulb className="w-8 h-8 text-accent mx-auto mb-4" aria-hidden="true" />
+            <h2 className="text-xl font-semibold text-primary mb-2 font-display">
+              No recommendations yet
+            </h2>
+            <p className="text-secondary text-sm mb-6 max-w-md mx-auto">
+              We could not find matching tools for that description. Try adding more detail about your industry or challenges.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <Button onClick={handleRetry} variant="primary" className="rounded-xl">
+                <RefreshCw className="w-4 h-4 mr-2" />
+                Generate again
+              </Button>
+              <Button onClick={() => router.push('/')} variant="secondary" className="rounded-xl">
+                Edit description
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+            {sorted.map((recommendation, index) => {
+              const Icon = getRecommendationIcon(recommendation);
+              const difficultyConfig = getDifficultyConfig(recommendation.difficulty);
+              const DiffIcon = difficultyConfig.Icon;
+              return (
+                <motion.div
+                  key={recommendation.id}
+                  initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    delay: reduceMotion ? 0 : Math.min(index * 0.04, 0.2),
+                    duration: 0.28,
+                    ease: easeOut,
+                  }}
+                  className="h-full"
+                >
+                  <Card className="bg-primary p-6 rounded-2xl border border-primary hover:border-secondary transition-[border-color] duration-200 flex flex-col h-full shadow-sm">
+                    <div className="flex items-start justify-between gap-3 mb-4">
+                      <div className="flex items-center gap-3 flex-1 min-w-0">
+                        <div className="w-10 h-10 bg-accent/10 rounded-xl flex items-center justify-center text-accent flex-shrink-0">
+                          <Icon className="w-5 h-5" aria-hidden="true" />
+                        </div>
+                        <h2 className="text-lg font-semibold text-primary leading-tight font-display tracking-[-0.01em]">
+                          {recommendation.title}
+                        </h2>
                       </div>
-                      <h3 className="text-lg font-semibold text-primary leading-tight font-display tracking-[-0.01em]">
-                        {recommendation.title}
-                      </h3>
+                      <span
+                        className={`px-2 py-0.5 rounded-md text-[11px] font-medium whitespace-nowrap shrink-0 ${getCategoryClass(
+                          recommendation.category
+                        )}`}
+                      >
+                        {recommendation.category}
+                      </span>
                     </div>
-                    <span
-                      className={`px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap ${getCategoryColor()}`}
-                    >
-                      {recommendation.category}
-                    </span>
-                  </div>
 
-                  {/* Card Body */}
-                  <div className="flex-grow">
-                    <p className="text-sm text-secondary mb-4 leading-relaxed">
+                    <p className="text-sm text-secondary mb-5 leading-relaxed flex-grow">
                       {recommendation.description}
                     </p>
-                  </div>
 
-                  {/* Suggested Tools */}
-                  <div className="mb-4">
-                    <span className="text-xs font-medium text-tertiary block mb-2">Suggested Tools</span>
-                    <div className="flex flex-wrap gap-2">
-                      {getSuggestedTools(recommendation).map((tool, toolIndex) => (
-                        <span
-                          key={toolIndex}
-                          className="px-2.5 py-1 bg-tertiary text-secondary text-xs rounded-full font-medium hover:bg-hover transition-colors"
-                        >
-                          {tool}
+                    {(recommendation.suggestedTools?.length ?? 0) > 0 && (
+                      <div className="mb-5">
+                        <span className="text-xs font-medium text-tertiary block mb-2">
+                          Suggested tools
                         </span>
-                      ))}
-                    </div>
-                  </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {recommendation.suggestedTools.map((tool) => (
+                            <span
+                              key={tool}
+                              className="px-2 py-0.5 bg-tertiary text-secondary text-xs rounded-md font-medium"
+                            >
+                              {tool}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
 
-                  {/* Meta Information */}
-                  <div className="mt-auto pt-4 border-t border-primary flex items-center gap-4 text-xs text-tertiary">
-                    <span className="flex items-center gap-1.5">
-                      <BarChart3 className="w-3.5 h-3.5" />
+                    <div className="mt-auto pt-4 border-t border-primary flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-secondary">
                       <span
-                        className={`inline-flex items-center gap-1 font-medium rounded-full px-2 py-0.5 ${difficultyConfig.bg} ${difficultyConfig.text}`}
+                        className={`inline-flex items-center gap-1.5 font-medium ${difficultyConfig.text}`}
                         aria-label={difficultyConfig.label}
                       >
-                        <span aria-hidden="true">{difficultyConfig.icon}</span>
+                        <DiffIcon className="w-3.5 h-3.5" aria-hidden="true" />
                         {recommendation.difficulty}
                       </span>
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5" />
-                      <span className="font-medium text-primary">{recommendation.timeToImplement}</span>
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <DollarSign className="w-3.5 h-3.5" />
-                      <span className="font-medium text-primary">{recommendation.estimatedCost}</span>
-                    </span>
-                  </div>
-                </Card>
-              </motion.div>
-            );
-          })}
-        </div>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-tertiary" aria-hidden="true" />
+                        <span className="font-medium text-primary tabular-nums">
+                          {recommendation.timeToImplement}
+                        </span>
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <DollarSign className="w-3.5 h-3.5 text-tertiary" aria-hidden="true" />
+                        <span className="font-medium text-primary tabular-nums">
+                          {recommendation.estimatedCost}
+                        </span>
+                      </span>
+                    </div>
+                  </Card>
+                </motion.div>
+              );
+            })}
+          </div>
+        )}
 
-        {/* Connect with Me Section */}
-        <ConnectWithMeSection onConnectClick={handleConnectClick} />
+        <ConnectWithMeSection onConnectClick={() => setShowConsultationModal(true)} />
       </main>
 
       <Footer />
 
-      {/* Floating Connect Button */}
-      <FloatingConnectButton onConnectClick={handleConnectClick} />
+      <FloatingConnectButton onConnectClick={() => setShowConsultationModal(true)} />
 
-      {/* Scroll to Top Button */}
       <AnimatePresence>
-        <motion.button
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.9 }}
-          onClick={scrollToTop}
-          className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 w-11 h-11 sm:w-12 sm:h-12 bg-black dark:bg-white text-white dark:text-black rounded-full shadow-lg hover:shadow-xl transition-all duration-300 z-50 flex items-center justify-center border border-primary"
-          title="Scroll to top"
-        >
-          <ChevronUp className="w-4 h-4 sm:w-5 sm:h-5" />
-        </motion.button>
+        {showScrollTop && (
+          <motion.button
+            type="button"
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95 }}
+            transition={{ duration: 0.2, ease: easeOut }}
+            onClick={() =>
+              window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })
+            }
+            className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 w-11 h-11 sm:w-12 sm:h-12 bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 rounded-full shadow-lg z-40 flex items-center justify-center border border-primary cursor-pointer active:scale-[0.97] transition-transform duration-160"
+            aria-label="Scroll to top"
+          >
+            <ChevronUp className="w-4 h-4 sm:w-5 sm:h-5" />
+          </motion.button>
+        )}
       </AnimatePresence>
 
-      {/* Consultation Modal */}
       <ConsultationModal
         isOpen={showConsultationModal}
         onClose={() => setShowConsultationModal(false)}
@@ -597,39 +593,8 @@ function ResultsContent() {
 
 export default function ResultsPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-secondary flex items-center justify-center px-4 relative overflow-hidden">
-        <div className="absolute top-[10%] left-[8%] w-[24rem] h-[24rem] rounded-full bg-blue-500/[0.05] blur-[80px] pointer-events-none" aria-hidden="true" />
-        <div className="absolute bottom-[5%] right-[5%] w-[28rem] h-[28rem] rounded-full bg-violet-500/[0.04] blur-[90px] pointer-events-none" aria-hidden="true" />
-        <div
-          className="absolute inset-0 pointer-events-none opacity-[0.03]"
-          style={{
-            backgroundImage: 'radial-gradient(circle at 1px 1px, rgb(var(--color-text-primary)) 0.5px, transparent 0)',
-            backgroundSize: '24px 24px',
-          }}
-          aria-hidden="true"
-        />
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center max-w-sm sm:max-w-md w-full relative"
-        >
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-          >
-            <Loader2 className="w-12 h-12 sm:w-16 sm:h-16 text-accent mx-auto mb-4 sm:mb-6" />
-          </motion.div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-primary mb-3 sm:mb-4 font-hero tracking-[-0.02em]">
-            Analyzing your business...
-          </h2>
-          <p className="text-secondary text-sm sm:text-base">
-            Our AI is generating personalized recommendations for you.
-          </p>
-        </motion.div>
-      </div>
-    }>
+    <Suspense fallback={<ResultsSkeleton />}>
       <ResultsContent />
     </Suspense>
   );
-} 
+}

@@ -45,7 +45,7 @@ export default function Footer() {
   return (
     <footer ref={ref} className="relative overflow-hidden">
       {/* Accent gradient bar */}
-      <div className="h-px w-full bg-gradient-to-r from-transparent via-blue-500/40 to-transparent" />
+      <div className="h-px w-full bg-gradient-to-r from-transparent via-[rgb(var(--color-accent)/0.45)] to-transparent" />
 
       <div className="bg-secondary">
         {/* Decorative background grain */}
@@ -70,7 +70,7 @@ export default function Footer() {
                 onClick={scrollToTop}
                 className="flex items-center gap-2.5 cursor-pointer group mb-5"
               >
-                <div className="w-9 h-9 bg-black dark:bg-white rounded-xl flex items-center justify-center border border-primary transition-transform duration-300 group-hover:scale-105">
+                <div className="w-9 h-9 bg-zinc-950 dark:bg-zinc-100 rounded-xl flex items-center justify-center border border-primary transition-transform duration-200 group-hover:scale-[1.03]">
                   <Lightbulb className="w-[18px] h-[18px] text-white dark:text-black" />
                 </div>
                 <span className="text-[1.15rem] font-bold text-primary font-display tracking-tight">

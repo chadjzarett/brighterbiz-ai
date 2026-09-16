@@ -5,75 +5,65 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  // Base styles - all buttons
   `
     inline-flex items-center justify-center gap-2
     font-medium
-    transition-all duration-200
+    transition-[transform,opacity,background-color,color,box-shadow,border-color] duration-160
+    ease-[cubic-bezier(0.23,1,0.32,1)]
     focus-visible:outline-none
     focus-visible:ring-4
     disabled:pointer-events-none
     disabled:opacity-50
     whitespace-nowrap
+    cursor-pointer
     [&_svg]:pointer-events-none
     [&_svg]:shrink-0
+    active:scale-[0.97]
   `,
   {
     variants: {
       variant: {
-        // Primary - Black/White (main CTAs)
         primary: `
-          bg-black text-white
-          dark:bg-white dark:text-black
-          hover:bg-gray-800 dark:hover:bg-gray-100
-          focus-visible:ring-gray-500/50
-          active:scale-[0.98]
+          bg-zinc-950 text-white
+          dark:bg-zinc-100 dark:text-zinc-950
+          hover:bg-zinc-800 dark:hover:bg-white
+          focus-visible:ring-zinc-500/30
         `,
-
-        // Secondary - Subtle gray (less important actions)
         secondary: `
           bg-tertiary text-primary
           border border-primary
           hover:bg-hover
-          focus-visible:ring-gray-500/30
+          focus-visible:ring-zinc-500/20
         `,
-
-        // Ghost - Transparent (tertiary actions)
         ghost: `
           text-secondary
           hover:bg-hover hover:text-primary
-          focus-visible:ring-gray-500/30
+          focus-visible:ring-zinc-500/20
         `,
-
-        // Destructive - Red (dangerous actions)
         destructive: `
           bg-red-600 text-white
           hover:bg-red-700
-          focus-visible:ring-red-500/50
+          focus-visible:ring-red-500/40
         `,
-
-        // Outline - Border only
         outline: `
           border border-primary
           bg-transparent text-primary
           hover:bg-tertiary
-          focus-visible:ring-gray-500/30
+          focus-visible:ring-zinc-500/20
         `,
-
-        // Link - Text only
         link: `
-          text-blue-600
+          text-accent
           hover:underline
-          focus-visible:ring-blue-500/30
+          focus-visible:ring-accent/30
+          active:scale-100
         `,
       },
-
       size: {
-        sm: 'h-9 px-3 text-sm rounded-lg',      // 36px height
-        md: 'h-10 px-4 text-sm rounded-lg',     // 40px height (default)
-        lg: 'h-11 px-6 text-base rounded-lg',   // 44px height
-        xl: 'h-12 px-8 text-base rounded-lg',   // 48px height
-        icon: 'h-10 w-10 rounded-lg',           // Square icon button
+        sm: 'h-9 px-3 text-sm rounded-lg',
+        md: 'h-10 px-4 text-sm rounded-lg',
+        lg: 'h-11 px-6 text-base rounded-lg',
+        xl: 'h-12 px-8 text-base rounded-lg',
+        icon: 'h-10 w-10 rounded-lg',
       },
     },
     defaultVariants: {

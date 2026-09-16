@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Calendar, X } from 'lucide-react';
 
@@ -9,33 +9,30 @@ interface FloatingConnectButtonProps {
   onConnectClick: () => void;
 }
 
+const easeOut = [0.23, 1, 0.32, 1] as const;
+
 export default function FloatingConnectButton({ onConnectClick }: FloatingConnectButtonProps) {
   const [isVisible, setIsVisible] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     const handleScroll = () => {
-      // Show button after scrolling past 400px (roughly after seeing 1-2 recommendations)
       const scrolled = window.scrollY > 400;
-      
-      // Hide button when the main ConnectWithMe section is in view
       const connectSection = document.querySelector('[data-connect-section]');
       let isMainSectionVisible = false;
-      
+
       if (connectSection) {
         const rect = connectSection.getBoundingClientRect();
         const windowHeight = window.innerHeight;
-        // Check if any part of the connect section is visible in viewport
         isMainSectionVisible = rect.top < windowHeight && rect.bottom > 0;
       }
-      
+
       setIsVisible(scrolled && !isMainSectionVisible);
     };
 
-    window.addEventListener('scroll', handleScroll);
-    // Also check on initial load
+    window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
-    
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -48,40 +45,44 @@ export default function FloatingConnectButton({ onConnectClick }: FloatingConnec
     <AnimatePresence>
       {isVisible && (
         <motion.div
-          initial={{ opacity: 0, x: -100 }}
+          initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -12 }}
           animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -100 }}
-          className="fixed left-4 top-1/2 -translate-y-1/2 z-40"
+          exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -12 }}
+          transition={{ duration: 0.22, ease: easeOut }}
+          className="fixed left-4 bottom-24 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 z-40"
         >
           <div className="flex items-center">
-            {/* Expanded Card */}
             <AnimatePresence>
               {isExpanded && (
                 <motion.div
-                  initial={{ opacity: 0, width: 0 }}
-                  animate={{ opacity: 1, width: 'auto' }}
-                  exit={{ opacity: 0, width: 0 }}
-                  className="bg-white rounded-lg shadow-xl border border-gray-200 mr-3 overflow-hidden"
+                  initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.18, ease: easeOut }}
+                  className="bg-primary rounded-xl shadow-xl border border-primary mr-3 overflow-hidden max-w-[16rem]"
                 >
-                  <div className="p-4 max-w-xs">
+                  <div className="p-4">
                     <div className="flex items-start justify-between mb-2">
-                      <h3 className="font-semibold text-gray-900 text-sm">
-                        Need Implementation Help?
+                      <h3 className="font-semibold text-primary text-sm">
+                        Need implementation help?
                       </h3>
                       <button
+                        type="button"
                         onClick={() => setIsExpanded(false)}
-                        className="text-gray-400 hover:text-gray-600 ml-2"
+                        className="text-tertiary hover:text-primary ml-2 p-1 cursor-pointer"
+                        aria-label="Close"
                       >
                         <X className="w-4 h-4" />
                       </button>
                     </div>
-                    <p className="text-gray-600 text-xs mb-3">
-                      Get personalized guidance from an AI expert. Free 30-minute consultation.
+                    <p className="text-secondary text-xs mb-3 leading-relaxed">
+                      Free 30-minute consult with an AI implementation expert.
                     </p>
                     <Button
                       onClick={handleClick}
                       variant="primary"
-                      className="w-full text-sm py-2 px-3 rounded-lg"
+                      size="sm"
+                      className="w-full rounded-lg"
                     >
                       Schedule Consultation
                     </Button>
@@ -90,18 +91,18 @@ export default function FloatingConnectButton({ onConnectClick }: FloatingConnec
               )}
             </AnimatePresence>
 
-            {/* Floating Button */}
-            <motion.button
+            <button
+              type="button"
               onClick={() => setIsExpanded(!isExpanded)}
-              whileTap={{ scale: 0.95 }}
-              className="w-14 h-14 bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-100 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center group relative border border-primary"
-              title="Need help implementing these solutions?"
+              className="w-14 h-14 bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 hover:opacity-90 rounded-full shadow-lg transition-[transform,opacity] duration-160 flex items-center justify-center border border-primary cursor-pointer active:scale-[0.97]"
+              aria-label="Need help implementing these solutions?"
+              aria-expanded={isExpanded}
             >
               <Calendar className="w-6 h-6" />
-            </motion.button>
+            </button>
           </div>
         </motion.div>
       )}
     </AnimatePresence>
   );
-} 
+}

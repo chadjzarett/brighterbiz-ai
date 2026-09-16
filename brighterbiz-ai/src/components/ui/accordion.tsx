@@ -22,7 +22,7 @@ interface AccordionItemProps extends React.HTMLAttributes<HTMLDivElement> {
 const AccordionItem = ({ className, children, ...props }: AccordionItemProps) => (
   <div
     className={cn(
-      "rounded-2xl border border-primary bg-primary transition-all duration-300",
+      "rounded-2xl border border-primary bg-primary transition-[border-color,box-shadow] duration-200",
       "hover:border-secondary hover:shadow-sm",
       className
     )}
@@ -53,7 +53,7 @@ const AccordionTrigger = ({ className, children, isOpen, onToggle, ...props }: A
     {children}
     <div
       className={cn(
-        "ml-4 flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-300",
+        "ml-4 flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-[background-color,transform] duration-200",
         isOpen
           ? "bg-accent/10 rotate-180"
           : "bg-tertiary"

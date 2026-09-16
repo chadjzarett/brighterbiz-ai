@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
-import { Inter, DM_Sans, Sora, Instrument_Serif } from "next/font/google";
+import { Outfit, DM_Sans, Sora, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/providers/theme-provider";
 
-const inter = Inter({
-  variable: "--font-inter",
+const outfit = Outfit({
+  variable: "--font-sans",
   subsets: ["latin"],
 });
 
 const dmSans = DM_Sans({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["700", "800"],
+  weight: ["500", "600", "700", "800"],
 });
 
 const sora = Sora({
@@ -56,7 +56,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.variable} ${dmSans.variable} ${sora.variable} ${instrumentSerif.variable} antialiased font-sans`}>
+      <body className={`${outfit.variable} ${dmSans.variable} ${sora.variable} ${instrumentSerif.variable} antialiased font-sans`}>
         <ThemeProvider>
           {children}
         </ThemeProvider>

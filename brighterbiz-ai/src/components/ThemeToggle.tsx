@@ -47,10 +47,11 @@ export function ThemeToggle() {
         text-secondary hover:text-primary
         hover:bg-hover
         rounded-lg
-        transition-all duration-200
+        transition-[color,background-color,transform] duration-160
+        cursor-pointer active:scale-[0.97]
         focus-visible:outline-none
         focus-visible:ring-2
-        focus-visible:ring-blue-500
+        focus-visible:ring-accent
         focus-visible:ring-offset-2
       "
       aria-label={getLabel()}

@@ -325,7 +325,7 @@ export default function ConsultationModal({
               <select
                 id="preferredContactMethod"
                 {...register('preferredContactMethod')}
-                className="w-full h-10 px-3 py-2 text-sm border border-primary bg-tertiary text-primary rounded-lg focus:outline-none focus:border-accent-primary focus:ring-4 focus:ring-blue-500/10 transition-all duration-200"
+                className="w-full h-10 px-3 py-2 text-sm border border-primary bg-tertiary text-primary rounded-lg focus:outline-none focus:border-accent-primary focus:ring-4 focus:ring-accent/10 transition-all duration-200"
               >
                 <option value="email">Email</option>
                 <option value="phone">Phone</option>
@@ -374,7 +374,7 @@ export default function ConsultationModal({
                 <select
                   id="companySize"
                   {...register('companySize')}
-                  className="w-full h-10 px-3 py-2 text-sm border border-primary bg-tertiary text-primary rounded-lg focus:outline-none focus:border-accent-primary focus:ring-4 focus:ring-blue-500/10 transition-all duration-200"
+                  className="w-full h-10 px-3 py-2 text-sm border border-primary bg-tertiary text-primary rounded-lg focus:outline-none focus:border-accent-primary focus:ring-4 focus:ring-accent/10 transition-all duration-200"
                 >
                   <option value="">Select size</option>
                   <option value="1-5">1-5 employees</option>
@@ -390,7 +390,7 @@ export default function ConsultationModal({
                 <select
                   id="timeline"
                   {...register('timeline')}
-                  className="w-full h-10 px-3 py-2 text-sm border border-primary bg-tertiary text-primary rounded-lg focus:outline-none focus:border-accent-primary focus:ring-4 focus:ring-blue-500/10 transition-all duration-200"
+                  className="w-full h-10 px-3 py-2 text-sm border border-primary bg-tertiary text-primary rounded-lg focus:outline-none focus:border-accent-primary focus:ring-4 focus:ring-accent/10 transition-all duration-200"
                 >
                   <option value="">Select timeline</option>
                   <option value="ASAP">ASAP</option>
@@ -407,7 +407,7 @@ export default function ConsultationModal({
               <select
                 id="budget"
                 {...register('budget')}
-                className="w-full h-10 px-3 py-2 text-sm border border-primary bg-tertiary text-primary rounded-lg focus:outline-none focus:border-accent-primary focus:ring-4 focus:ring-blue-500/10 transition-all duration-200"
+                className="w-full h-10 px-3 py-2 text-sm border border-primary bg-tertiary text-primary rounded-lg focus:outline-none focus:border-accent-primary focus:ring-4 focus:ring-accent/10 transition-all duration-200"
               >
                 <option value="">Select budget</option>
                 <option value="<$250">Less than $250</option>
@@ -447,7 +447,7 @@ export default function ConsultationModal({
                     id={`rec-${rec.id}`}
                     checked={selectedRecommendations.includes(rec.title)}
                     onChange={() => handleRecommendationToggle(rec.title)}
-                    className="mt-1 h-4 w-4 text-accent-primary border-primary rounded focus:ring-2 focus:ring-blue-500/50"
+                    className="mt-1 h-4 w-4 text-accent-primary border-primary rounded focus:ring-2 focus:ring-accent/40"
                   />
                   <label htmlFor={`rec-${rec.id}`} className="flex-1 cursor-pointer">
                     <div className="text-sm font-medium text-primary">{rec.title}</div>
