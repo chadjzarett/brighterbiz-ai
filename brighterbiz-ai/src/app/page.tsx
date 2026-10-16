@@ -41,7 +41,8 @@ export default function Home() {
 
   const navigationItems = [
     { id: 'hero', label: 'Home', icon: <Star className="w-5 h-5" /> },
-    { id: 'features', label: 'How it works', icon: <Zap className="w-5 h-5" /> },
+    { id: 'how-it-works', label: 'How it works', icon: <Zap className="w-5 h-5" /> },
+    { id: 'features', label: 'Features', icon: <Wrench className="w-5 h-5" /> },
     { id: 'examples', label: 'Examples', icon: <Users className="w-5 h-5" /> },
     { id: 'faq', label: 'FAQ', icon: <Brain className="w-5 h-5" /> }
   ];
@@ -99,7 +100,7 @@ export default function Home() {
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-50 px-4 pt-4">
         <div className="max-w-5xl mx-auto">
-          <div className="bg-primary/90 backdrop-blur-lg border border-primary rounded-full shadow-md px-5 sm:px-6 lg:px-7 shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+          <div className="bg-primary/90 backdrop-blur-lg border border-primary rounded-full surface-nav px-5 sm:px-6 lg:px-7">
             <div className="flex justify-between items-center py-2">
               <button
                 type="button"
@@ -219,7 +220,7 @@ export default function Home() {
               }}
             >
               <motion.p variants={fadeUp} className="text-xs tracking-[0.18em] text-accent uppercase mb-4 font-semibold">
-                Free AI roadmap for small businesses
+                Free AI-native plan for small businesses
               </motion.p>
               <motion.h1
                 variants={fadeUp}
@@ -250,7 +251,7 @@ export default function Home() {
               transition={{ duration: 0.4, delay: reduceMotion ? 0 : 0.1, ease: easeOut }}
             >
               <div className="hero-form-wrapper relative">
-                <div className="relative bg-primary border border-primary rounded-2xl p-5 md:p-7 hero-form-card">
+                <div className="relative rounded-2xl p-5 md:p-7 surface-card hero-form-card">
                   <EnhancedForm
                     onSubmit={handleGetRecommendations}
                     placeholder={placeholderText}
@@ -266,7 +267,7 @@ export default function Home() {
       </SectionWrapper>
 
       {/* How it works — zig-zag, not 3 equal cards */}
-      <SectionWrapper id="features" className="py-20 md:py-28 bg-secondary relative overflow-hidden">
+      <SectionWrapper id="how-it-works" className="py-20 md:py-28 bg-secondary relative overflow-hidden">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="mb-14 md:mb-16 max-w-xl">
             <p className="text-xs tracking-[0.18em] text-accent uppercase mb-3 font-semibold">How it works</p>
@@ -294,8 +295,8 @@ export default function Home() {
               },
               {
                 n: '03',
-                title: 'Leave with a roadmap',
-                description: 'Prioritized next steps with estimated cost and time — not vague “use AI” advice.',
+                title: 'Leave with an AI-native plan',
+                description: 'Prioritized recommendations with estimated cost and time — not vague “use AI” advice.',
                 align: 'left' as const,
               },
             ].map((step) => (
@@ -317,9 +318,23 @@ export default function Home() {
               </div>
             ))}
           </div>
+        </div>
+      </SectionWrapper>
 
-          {/* Value props — asymmetric, less card-clone */}
-          <div className="mt-20 md:mt-24 grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8">
+      {/* Features — asymmetric, less card-clone */}
+      <SectionWrapper id="features" className="py-20 md:py-28 relative overflow-hidden">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+          <div className="mb-12 md:mb-14 max-w-xl">
+            <p className="text-xs tracking-[0.18em] text-accent uppercase mb-3 font-semibold">Features</p>
+            <h2 className="text-3xl md:text-4xl font-bold text-primary mb-4 font-display tracking-[-0.02em]">
+              Advice you can actually act on
+            </h2>
+            <p className="text-secondary leading-relaxed">
+              Built for owners who don&apos;t have time to research AI — specific, fast, and written in plain English.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8">
             <div className="md:col-span-7 border-t border-primary pt-8">
               <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center mb-5">
                 <Fingerprint className="w-5 h-5 text-accent" />
@@ -370,7 +385,7 @@ export default function Home() {
       </SectionWrapper>
 
       {/* Examples */}
-      <SectionWrapper id="examples" className="py-20 md:py-28 relative overflow-hidden">
+      <SectionWrapper id="examples" className="py-20 md:py-28 bg-secondary relative overflow-hidden">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="mb-12 md:mb-16 max-w-xl">
             <p className="text-xs tracking-[0.18em] text-accent uppercase mb-3 font-semibold">Examples</p>
@@ -378,12 +393,12 @@ export default function Home() {
               Built for businesses like yours
             </h2>
             <p className="text-secondary leading-relaxed">
-              Sample roadmaps showing the kind of specificity you get — tools, impact, and setup time.
+              Sample plans showing the kind of specificity you get — tools, impact, and setup time.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-            <div className="md:col-span-7 rounded-2xl border border-primary bg-primary p-8 md:p-10">
+            <div className="md:col-span-7 rounded-2xl surface-card p-8 md:p-10">
               <div className="flex items-center gap-3.5 mb-7">
                 <div className="w-12 h-12 rounded-2xl bg-amber-500/10 flex items-center justify-center ring-1 ring-amber-500/20">
                   <Lightbulb className="w-6 h-6 text-amber-700 dark:text-amber-400" />
@@ -419,7 +434,7 @@ export default function Home() {
             </div>
 
             <div className="md:col-span-5 flex flex-col gap-5">
-              <div className="rounded-2xl border border-primary bg-primary p-7 flex-1">
+              <div className="rounded-2xl surface-card p-7 flex-1">
                 <div className="flex items-center gap-3 mb-5">
                   <div className="w-11 h-11 rounded-xl bg-rose-500/10 flex items-center justify-center ring-1 ring-rose-500/20">
                     <Utensils className="w-5 h-5 text-rose-700 dark:text-rose-400" />
@@ -441,10 +456,10 @@ export default function Home() {
                 </ul>
               </div>
 
-              <div className="rounded-2xl border border-primary bg-secondary p-7 flex-1">
+              <div className="rounded-2xl border border-primary bg-primary p-7 flex-1">
                 <div className="flex items-center gap-3 mb-5">
-                  <div className="w-11 h-11 rounded-xl bg-emerald-500/10 flex items-center justify-center ring-1 ring-emerald-500/20">
-                    <Camera className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
+                  <div className="w-11 h-11 rounded-xl bg-sky-500/10 flex items-center justify-center ring-1 ring-sky-500/20">
+                    <Camera className="w-5 h-5 text-sky-700 dark:text-sky-400" />
                   </div>
                   <div>
                     <h3 className="text-lg font-bold text-primary font-display">Frame &amp; Light Studio</h3>
@@ -467,10 +482,10 @@ export default function Home() {
 
           <div className="mt-12 md:mt-14 flex flex-col sm:flex-row sm:items-center gap-4">
             <p className="text-secondary text-sm md:text-base flex-1">
-              Every business gets a unique roadmap — these are illustrations of the format.
+              Every business gets a unique AI-native plan — these are illustrations of the format.
             </p>
             <Button onClick={scrollToInputField} variant="primary" size="lg" className="rounded-xl group/cta shrink-0">
-              Get Your Free AI Roadmap
+              Get Your Free AI-Native Plan
               <ArrowRight className="w-4 h-4 ml-1 group-hover/cta:translate-x-0.5 transition-transform duration-160" />
             </Button>
           </div>
@@ -478,7 +493,7 @@ export default function Home() {
       </SectionWrapper>
 
       {/* FAQ */}
-      <SectionWrapper id="faq" className="py-20 md:py-28 bg-secondary relative">
+      <SectionWrapper id="faq" className="py-20 md:py-28 relative">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="mb-12 max-w-lg">
             <p className="text-xs tracking-[0.18em] text-accent uppercase mb-3 font-semibold">Support</p>
@@ -514,7 +529,7 @@ export default function Home() {
               },
               {
                 question: "How fast do I get results?",
-                answer: "Usually within seconds after you submit. You go straight to your roadmap — no account wall."
+                answer: "Usually within seconds after you submit. You go straight to your plan — no account wall."
               },
               {
                 question: "Can I get help implementing the recommendations?",
@@ -575,7 +590,7 @@ export default function Home() {
             <div className="md:col-span-7">
               <p className="text-xs tracking-[0.18em] text-accent uppercase mb-4 font-semibold">Get started</p>
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white dark:text-zinc-950 mb-4 leading-[1.08] tracking-[-0.03em] font-hero">
-                Your roadmap is{' '}
+                Your AI-native plan is{' '}
                 <span className="font-accent italic font-normal text-accent">one sentence</span> away
               </h2>
               <p className="text-base text-zinc-400 dark:text-zinc-500 max-w-md leading-relaxed">

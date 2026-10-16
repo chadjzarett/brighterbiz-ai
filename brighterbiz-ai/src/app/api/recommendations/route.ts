@@ -141,7 +141,8 @@ Do NOT include any extra commentary or text outside the JSON array.
 
   try {
     const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini", // Using the more cost-effective model for this use case
+      model: "gpt-6-luna", // Using the more cost-effective model for this use case
+      reasoning_effort: "none",
       messages: [
         {
           role: "system",
@@ -153,7 +154,7 @@ Do NOT include any extra commentary or text outside the JSON array.
         }
       ],
       temperature: 0.7,
-      max_tokens: 1500,
+      max_completion_tokens: 1500,
     });
 
     const content = completion.choices[0].message.content;
@@ -281,7 +282,8 @@ Do NOT include any extra commentary or text outside the JSON array.
 
   try {
     const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
+      model: "gpt-6-luna",
+      reasoning_effort: "none",
       messages: [
         {
           role: "system",
@@ -293,7 +295,7 @@ Do NOT include any extra commentary or text outside the JSON array.
         }
       ],
       temperature: 0.7,
-      max_tokens: 2000,
+      max_completion_tokens: 2000,
     });
 
     const content = completion.choices[0].message.content;

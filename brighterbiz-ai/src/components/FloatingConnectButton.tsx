@@ -59,7 +59,7 @@ export default function FloatingConnectButton({ onConnectClick }: FloatingConnec
                   animate={{ opacity: 1, scale: 1 }}
                   exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
                   transition={{ duration: 0.18, ease: easeOut }}
-                  className="bg-primary rounded-xl shadow-xl border border-primary mr-3 overflow-hidden max-w-[16rem]"
+                  className="surface-card rounded-xl mr-3 overflow-hidden max-w-[16rem]"
                 >
                   <div className="p-4">
                     <div className="flex items-start justify-between mb-2">
@@ -94,7 +94,7 @@ export default function FloatingConnectButton({ onConnectClick }: FloatingConnec
             <button
               type="button"
               onClick={() => setIsExpanded(!isExpanded)}
-              className="w-14 h-14 bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 hover:opacity-90 rounded-full shadow-lg transition-[transform,opacity] duration-160 flex items-center justify-center border border-primary cursor-pointer active:scale-[0.97]"
+              className="w-14 h-14 bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 hover:opacity-90 rounded-full shadow-md transition-[transform,opacity] duration-160 flex items-center justify-center border border-primary cursor-pointer active:scale-[0.97]"
               aria-label="Need help implementing these solutions?"
               aria-expanded={isExpanded}
             >

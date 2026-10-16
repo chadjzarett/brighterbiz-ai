@@ -22,8 +22,8 @@ interface AccordionItemProps extends React.HTMLAttributes<HTMLDivElement> {
 const AccordionItem = ({ className, children, ...props }: AccordionItemProps) => (
   <div
     className={cn(
-      "rounded-2xl border border-primary bg-primary transition-[border-color,box-shadow] duration-200",
-      "hover:border-secondary hover:shadow-sm",
+      "rounded-2xl surface-card transition-[border-color] duration-200",
+      "hover:border-secondary",
       className
     )}
     {...props}

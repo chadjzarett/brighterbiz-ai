@@ -65,7 +65,7 @@ export const SmoothNavigation = ({ items, className = '' }: SmoothNavigationProp
             transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
             className={`fixed right-6 top-1/2 transform -translate-y-1/2 z-40 ${className}`}
           >
-            <div className="bg-primary/90 backdrop-blur-md rounded-2xl p-3 shadow-lg border border-primary">
+            <div className="bg-primary/90 backdrop-blur-md rounded-2xl p-3 surface-nav border border-primary">
               <div className="flex flex-col space-y-2">
                 {items.map((item) => (
                   <button
@@ -96,7 +96,7 @@ export const SmoothNavigation = ({ items, className = '' }: SmoothNavigationProp
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95 }}
             transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
             onClick={scrollToTop}
-            className="fixed bottom-6 right-6 w-12 h-12 bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 rounded-full shadow-lg hover:shadow-xl transition-[transform,box-shadow] duration-200 z-40 flex items-center justify-center border border-primary cursor-pointer active:scale-[0.97]"
+            className="fixed bottom-6 right-6 w-12 h-12 bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 rounded-full shadow-md transition-transform duration-200 z-40 flex items-center justify-center border border-primary cursor-pointer active:scale-[0.97]"
             aria-label="Scroll to top"
           >
             <ChevronUp className="w-5 h-5" />

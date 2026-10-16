@@ -43,7 +43,7 @@ export default function ConnectWithMeSection({ onConnectClick }: ConnectWithMeSe
               <span className="font-accent italic font-normal text-accent">into action</span>?
             </h2>
             <p className="text-base text-zinc-400 dark:text-zinc-500 max-w-md leading-relaxed">
-              Free 30-minute consult with an implementation expert — tailored to this roadmap.
+              Free 30-minute consult with an implementation expert — tailored to this plan.
             </p>
           </div>
 

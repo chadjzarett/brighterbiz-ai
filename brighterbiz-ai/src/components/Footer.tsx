@@ -12,7 +12,7 @@ const footerLinks = {
     { label: 'FAQ', href: '#faq' },
   ],
   resources: [
-    { label: 'How It Works', href: '#features' },
+    { label: 'How It Works', href: '#how-it-works' },
     { label: 'Small Business Guide', href: '#examples' },
     { label: 'Privacy Policy', href: '#' },
     { label: 'Terms of Service', href: '#' },

@@ -113,9 +113,9 @@ export default function HomePageConsultationModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-hidden flex flex-col p-0 bg-primary border border-primary rounded-2xl shadow-xl">
+      <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-hidden flex flex-col p-0 rounded-2xl">
         {/* Sticky Header */}
-        <div className="sticky top-0 z-10 bg-primary border-b border-primary px-6 py-4 rounded-t-2xl">
+        <div className="sticky top-0 z-10 bg-elevated border-b border-primary px-6 py-4 rounded-t-2xl">
           <DialogHeader>
             <DialogTitle className="text-xl font-semibold text-primary">
               Schedule Your Free Consultation
@@ -253,7 +253,7 @@ export default function HomePageConsultationModal({
             </div>
 
             {/* Sticky Footer */}
-            <div className="sticky bottom-0 z-10 bg-primary border-t border-primary px-6 py-4 rounded-b-2xl">
+            <div className="sticky bottom-0 z-10 bg-elevated border-t border-primary px-6 py-4 rounded-b-2xl">
               <p className="text-xs text-secondary mb-3">
                 We respect your privacy. Your information is only used to prepare for our consultation.
               </p>

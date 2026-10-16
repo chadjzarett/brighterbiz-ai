@@ -18,6 +18,12 @@
   --color-border-primary: #e5e7eb;
   --color-border-secondary: #d1d5db;
 
+  /* Theme-aware elevation — values live on :root / .dark */
+  --shadow-sm: var(--elevate-sm);
+  --shadow-md: var(--elevate-md);
+  --shadow-lg: var(--elevate-lg);
+  --shadow-xl: var(--elevate-xl);
+
   /* Border radius */
   --radius-sm: 6px;
   --radius-md: 8px;
@@ -34,6 +40,7 @@
   --color-bg-primary: 255 255 255;
   --color-bg-secondary: 250 250 249;
   --color-bg-tertiary: 244 244 245;
+  --color-bg-elevated: 255 255 255;
   --color-bg-hover: 244 244 245;
   --color-bg-active: 228 228 231;
   --color-ink: 24 24 27;
@@ -44,24 +51,26 @@
   --color-text-tertiary: 161 161 170;
   --color-text-inverse: 250 250 249;
 
-  /* Accent — single emerald, desaturated */
-  --color-accent: 5 150 105;
-  --color-accent-muted: 209 250 229;
+  /* Accent — single cobalt */
+  --color-accent: 29 78 216;
+  --color-accent-muted: 219 234 254;
 
   /* Border Colors */
   --color-border-primary: 228 228 231;
   --color-border-secondary: 212 212 216;
-  --color-border-focus: 5 150 105;
+  --color-border-focus: 29 78 216;
 
   /* Motion */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
-  /* Shadows */
-  --shadow-sm: 0 1px 2px 0 rgba(24, 24, 27, 0.04);
-  --shadow-md: 0 4px 12px -2px rgba(24, 24, 27, 0.08);
-  --shadow-lg: 0 12px 24px -8px rgba(24, 24, 27, 0.1);
-  --shadow-xl: 0 20px 40px -12px rgba(24, 24, 27, 0.12);
+  /* Elevation — tinted to stone, diffusion not blobs */
+  --elevate-sm: 0 1px 2px rgb(24 24 27 / 0.04);
+  --elevate-md: 0 4px 14px -4px rgb(24 24 27 / 0.08), 0 1px 2px rgb(24 24 27 / 0.04);
+  --elevate-lg: 0 10px 24px -10px rgb(24 24 27 / 0.1), 0 2px 6px rgb(24 24 27 / 0.04);
+  --elevate-xl: 0 18px 36px -14px rgb(24 24 27 / 0.12), 0 4px 10px rgb(24 24 27 / 0.04);
+  --elevate-card: 0 1px 2px rgb(24 24 27 / 0.035), 0 10px 28px -16px rgb(24 24 27 / 0.08);
+  --highlight-hairline: inset 0 1px 0 rgb(255 255 255 / 0.72);
 }
 
 .dark {
@@ -69,6 +78,7 @@
   --color-bg-primary: 18 18 18;
   --color-bg-secondary: 24 24 27;
   --color-bg-tertiary: 39 39 42;
+  --color-bg-elevated: 32 32 35;
   --color-bg-hover: 45 45 48;
   --color-bg-active: 63 63 70;
   --color-ink: 244 244 245;
@@ -80,19 +90,21 @@
   --color-text-inverse: 24 24 27;
 
   /* Accent */
-  --color-accent: 52 211 153;
-  --color-accent-muted: 6 78 59;
+  --color-accent: 96 165 250;
+  --color-accent-muted: 30 58 138;
 
   /* Border Colors */
   --color-border-primary: 39 39 42;
   --color-border-secondary: 63 63 70;
-  --color-border-focus: 52 211 153;
+  --color-border-focus: 96 165 250;
 
-  /* Shadows */
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 12px 24px -8px rgba(0, 0, 0, 0.5);
-  --shadow-xl: 0 20px 40px -12px rgba(0, 0, 0, 0.6);
+  /* Elevation — lift with highlight; keep drop shadows quiet */
+  --elevate-sm: 0 1px 2px rgb(0 0 0 / 0.18);
+  --elevate-md: 0 6px 16px -8px rgb(0 0 0 / 0.32);
+  --elevate-lg: 0 12px 28px -12px rgb(0 0 0 / 0.38);
+  --elevate-xl: 0 18px 36px -14px rgb(0 0 0 / 0.42);
+  --elevate-card: 0 1px 0 rgb(255 255 255 / 0.03), 0 8px 20px -12px rgb(0 0 0 / 0.35);
+  --highlight-hairline: inset 0 1px 0 rgb(255 255 255 / 0.07);
 }
 
 /* ============================================ */
@@ -152,6 +164,21 @@
 
   .bg-tertiary {
     background-color: rgb(var(--color-bg-tertiary));
+  }
+
+  .bg-elevated {
+    background-color: rgb(var(--color-bg-elevated));
+  }
+
+  /* Shared card / panel surface — works on light stone and dark zinc */
+  .surface-card {
+    background-color: rgb(var(--color-bg-elevated));
+    border: 1px solid rgb(var(--color-border-primary));
+    box-shadow: var(--highlight-hairline), var(--elevate-card);
+  }
+
+  .surface-nav {
+    box-shadow: var(--highlight-hairline), var(--elevate-md);
   }
 
   .bg-hover {
@@ -451,30 +478,12 @@ input[type="number"] {
 /* HERO / FORM SURFACE                          */
 /* ============================================ */
 
-.hero-form-card {
-  box-shadow:
-    0 20px 40px -8px rgba(24, 24, 27, 0.06),
-    0 8px 16px -4px rgba(24, 24, 27, 0.04);
-}
-
-.dark .hero-form-card {
-  box-shadow:
-    0 20px 40px -8px rgba(0, 0, 0, 0.3),
-    0 8px 16px -4px rgba(0, 0, 0, 0.2);
-}
-
 .hero-form-wrapper:focus-within .hero-form-card {
-  border-color: rgb(var(--color-accent) / 0.25);
+  border-color: rgb(var(--color-accent) / 0.28);
   box-shadow:
-    0 25px 50px -12px rgba(24, 24, 27, 0.08),
-    0 0 0 1px rgb(var(--color-accent) / 0.08);
-}
-
-.dark .hero-form-wrapper:focus-within .hero-form-card {
-  border-color: rgb(var(--color-accent) / 0.3);
-  box-shadow:
-    0 25px 50px -12px rgba(0, 0, 0, 0.5),
-    0 0 0 1px rgb(var(--color-accent) / 0.12);
+    var(--highlight-hairline),
+    var(--elevate-card),
+    0 0 0 1px rgb(var(--color-accent) / 0.1);
 }
 
 @keyframes shimmer {

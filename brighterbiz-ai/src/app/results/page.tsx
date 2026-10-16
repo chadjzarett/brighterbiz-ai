@@ -80,7 +80,7 @@ function ResultsSkeleton() {
           {[0, 1, 2, 3].map((i) => (
             <div
               key={i}
-              className="rounded-2xl border border-primary bg-primary p-6 space-y-4"
+              className="rounded-2xl surface-card p-6 space-y-4"
             >
               <div className="flex gap-3 items-center">
                 <div className="w-10 h-10 rounded-xl skeleton-shimmer" />
@@ -270,7 +270,7 @@ function ResultsContent() {
               Analyzing
             </p>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-primary font-hero tracking-[-0.03em] mb-2">
-              Building your roadmap
+              Building your AI-native plan
             </h1>
             <p className="text-secondary text-sm sm:text-base mb-6">{statusLine}</p>
             <IndeterminateProgressBar className="max-w-xs" />
@@ -279,7 +279,7 @@ function ResultsContent() {
             {[0, 1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="rounded-2xl border border-primary bg-primary p-6 space-y-4"
+                className="rounded-2xl surface-card p-6 space-y-4"
                 style={
                   reduceMotion
                     ? undefined
@@ -342,7 +342,7 @@ function ResultsContent() {
     <div className="min-h-[100dvh] bg-secondary">
       <header className="fixed top-0 left-0 right-0 z-50 px-4 pt-4">
         <div className="max-w-5xl mx-auto">
-          <div className="bg-primary/90 backdrop-blur-lg border border-primary rounded-full shadow-md px-5 sm:px-6">
+          <div className="bg-primary/90 backdrop-blur-lg border border-primary rounded-full surface-nav px-5 sm:px-6">
             <div className="flex justify-between items-center py-2">
               <button
                 type="button"
@@ -376,7 +376,7 @@ function ResultsContent() {
 
       <div className="max-w-5xl mx-auto px-4 pt-28 md:pt-32 pb-6">
         <p className="text-xs tracking-[0.18em] text-accent uppercase mb-3 font-semibold">
-          Your Results
+          Your AI-native plan
         </p>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-primary mb-3 leading-[1.08] tracking-[-0.035em] font-hero max-w-2xl">
           AI recommendations for your business
@@ -386,7 +386,7 @@ function ResultsContent() {
         </p>
 
         {/* Business context */}
-        <div className="bg-primary p-5 sm:p-6 rounded-2xl border border-primary mb-10">
+        <div className="surface-card p-5 sm:p-6 rounded-2xl mb-10">
           {isStructuredData && formData ? (
             <div className="space-y-4">
               <div>
@@ -450,7 +450,7 @@ function ResultsContent() {
 
       <main className="max-w-5xl mx-auto px-4 pb-12">
         {sorted.length === 0 ? (
-          <div className="rounded-2xl border border-primary bg-primary p-10 text-center">
+          <div className="rounded-2xl surface-card p-10 text-center">
             <Lightbulb className="w-8 h-8 text-accent mx-auto mb-4" aria-hidden="true" />
             <h2 className="text-xl font-semibold text-primary mb-2 font-display">
               No recommendations yet
@@ -486,7 +486,7 @@ function ResultsContent() {
                   }}
                   className="h-full"
                 >
-                  <Card className="bg-primary p-6 rounded-2xl border border-primary hover:border-secondary transition-[border-color] duration-200 flex flex-col h-full shadow-sm">
+                  <Card className="p-6 hover:border-secondary transition-[border-color] duration-200 flex flex-col h-full">
                     <div className="flex items-start justify-between gap-3 mb-4">
                       <div className="flex items-center gap-3 flex-1 min-w-0">
                         <div className="w-10 h-10 bg-accent/10 rounded-xl flex items-center justify-center text-accent flex-shrink-0">
@@ -573,7 +573,7 @@ function ResultsContent() {
             onClick={() =>
               window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })
             }
-            className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 w-11 h-11 sm:w-12 sm:h-12 bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 rounded-full shadow-lg z-40 flex items-center justify-center border border-primary cursor-pointer active:scale-[0.97] transition-transform duration-160"
+            className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 w-11 h-11 sm:w-12 sm:h-12 bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 rounded-full shadow-md z-40 flex items-center justify-center border border-primary cursor-pointer active:scale-[0.97] transition-transform duration-160"
             aria-label="Scroll to top"
           >
             <ChevronUp className="w-4 h-4 sm:w-5 sm:h-5" />
