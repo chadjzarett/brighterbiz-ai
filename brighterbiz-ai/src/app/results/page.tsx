@@ -1,191 +1,77 @@
 'use client';
 
-import { useState, useEffect, useCallback, Suspense } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { useChat } from '@ai-sdk/react';
+import { DefaultChatTransport } from 'ai';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { IndeterminateProgressBar } from '@/components/ProgressTracker';
-import ConnectWithMeSection from '@/components/ConnectWithMeSection';
 import FloatingConnectButton from '@/components/FloatingConnectButton';
 import ConsultationModal from '@/components/ConsultationModal';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import Footer from '@/components/Footer';
-import {
-  ArrowLeft, Clock, DollarSign, BarChart3, Lightbulb, Mail, Megaphone,
-  MessageCircle, Users, Settings, CalendarCheck, CheckCircle2, Share2,
-  AlertTriangle, Circle, Hexagon, Star, RefreshCw, ChevronUp
-} from 'lucide-react';
-
-interface Recommendation {
-  id: number;
-  title: string;
-  description: string;
-  category: string;
-  suggestedTools: string[];
-  difficulty: string;
-  estimatedCost: string;
-  timeToImplement: string;
-}
-
-interface FormData {
-  businessName: string;
-  businessType: string;
-  businessDescription: string;
-  companySize: string;
-  monthlyRevenue: string;
-  yearsInBusiness: string;
-  primaryGoals: string[];
-  currentChallenges: string[];
-  techComfort: string;
-  budget: string;
-  timeline: string;
-  focusAreas: string[];
-  additionalInfo?: string;
-}
+import { ChatShell } from '@/components/chat/ChatShell';
+import { ChatActionsProvider } from '@/components/chat/ChatActionsContext';
+import type { ChatUIMessage } from '@/lib/chat-tools';
+import { getCurrentPlan } from '@/lib/chat-plan';
+import type { BusinessFormData } from '@/lib/recommendations';
+import { ArrowLeft, Lightbulb, ChevronUp } from 'lucide-react';
 
 const easeOut = [0.23, 1, 0.32, 1] as const;
 
-const categoryStyles: Record<string, string> = {
-  marketing: 'bg-amber-500/10 text-amber-800 dark:text-amber-300',
-  analytics: 'bg-sky-500/10 text-sky-800 dark:text-sky-300',
-  operations: 'bg-zinc-500/10 text-zinc-700 dark:text-zinc-300',
-  automation: 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-300',
-  customer: 'bg-rose-500/10 text-rose-800 dark:text-rose-300',
-  sales: 'bg-orange-500/10 text-orange-800 dark:text-orange-300',
-  finance: 'bg-teal-500/10 text-teal-800 dark:text-teal-300',
-};
-
-function getCategoryClass(category: string) {
-  const key = Object.keys(categoryStyles).find((k) =>
-    category.toLowerCase().includes(k)
-  );
-  return key ? categoryStyles[key] : 'bg-tertiary text-secondary';
-}
-
-function ResultsSkeleton() {
-  return (
-    <div className="min-h-[100dvh] bg-secondary">
-      <div className="max-w-5xl mx-auto px-4 pt-28 pb-16">
-        <div className="mb-10 max-w-xl">
-          <div className="h-3 w-24 skeleton-shimmer rounded mb-4" />
-          <div className="h-10 w-full max-w-md skeleton-shimmer rounded-lg mb-3" />
-          <div className="h-4 w-3/4 skeleton-shimmer rounded mb-8" />
-          <IndeterminateProgressBar className="max-w-xs mb-3" />
-          <p className="text-sm text-secondary" aria-live="polite">
-            Building your recommendations…
-          </p>
-        </div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {[0, 1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="rounded-2xl surface-card p-6 space-y-4"
-            >
-              <div className="flex gap-3 items-center">
-                <div className="w-10 h-10 rounded-xl skeleton-shimmer" />
-                <div className="flex-1 space-y-2">
-                  <div className="h-4 w-2/3 skeleton-shimmer rounded" />
-                  <div className="h-3 w-1/3 skeleton-shimmer rounded" />
-                </div>
-              </div>
-              <div className="h-3 w-full skeleton-shimmer rounded" />
-              <div className="h-3 w-5/6 skeleton-shimmer rounded" />
-              <div className="h-3 w-4/6 skeleton-shimmer rounded" />
-              <div className="flex gap-2 pt-2">
-                <div className="h-6 w-16 skeleton-shimmer rounded-full" />
-                <div className="h-6 w-20 skeleton-shimmer rounded-full" />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
+function parseFormData(raw: string | null): BusinessFormData | undefined {
+  if (!raw) return undefined;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return undefined;
+  }
 }
 
 function ResultsContent() {
-  const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
-  const [businessDescription, setBusinessDescription] = useState('');
-  const [isStructuredData, setIsStructuredData] = useState(false);
-  const [formData, setFormData] = useState<FormData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [showConsultationModal, setShowConsultationModal] = useState(false);
-  const [showScrollTop, setShowScrollTop] = useState(false);
-  const [statusLine, setStatusLine] = useState('Reading your business…');
-
   const searchParams = useSearchParams();
   const router = useRouter();
   const reduceMotion = useReducedMotion();
+  const [showConsultationModal, setShowConsultationModal] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  const [startedAt, setStartedAt] = useState<number>();
+  const hasSentInitialMessage = useRef(false);
 
-  const fetchRecommendations = useCallback(
-    async (description: string, structured?: boolean, parsedForm?: FormData) => {
-      try {
-        setLoading(true);
-        setError('');
-        setStatusLine('Reading your business…');
+  const businessDescription = searchParams.get('business') ?? '';
+  const formDataParam = searchParams.get('structured') === 'true' ? searchParams.get('formData') : null;
+  const formData = useMemo(() => parseFormData(formDataParam), [formDataParam]);
 
-        const statusTimers = [
-          setTimeout(() => setStatusLine('Matching tools to your needs…'), 900),
-          setTimeout(() => setStatusLine('Prioritizing by cost and effort…'), 2200),
-        ];
+  const transport = useMemo(
+    () => new DefaultChatTransport<ChatUIMessage>({ api: '/api/chat', body: { formData } }),
+    [formData]
+  );
 
-        const requestBody = {
-          businessDescription: description,
-          ...(structured && { structured, formData: parsedForm }),
-        };
+  const { messages, sendMessage, regenerate, status, error, clearError } = useChat<ChatUIMessage>({
+    transport,
+  });
 
-        const response = await fetch('/api/recommendations', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(requestBody),
-        });
-
-        statusTimers.forEach(clearTimeout);
-
-        if (!response.ok) {
-          throw new Error('Failed to fetch recommendations');
-        }
-
-        const data = await response.json();
-        setRecommendations(data.recommendations || []);
-        setStatusLine('Ready');
-        setLoading(false);
-      } catch (err) {
-        console.error('Error fetching recommendations:', err);
-        setError('We could not generate recommendations. Check your connection and try again.');
-        setLoading(false);
-      }
+  const startInitialRequest = useCallback(
+    (description: string) => {
+      setStartedAt(Date.now());
+      sendMessage({ text: description });
     },
-    []
+    [sendMessage]
   );
 
   useEffect(() => {
-    const description = searchParams.get('business');
-    const structured = searchParams.get('structured') === 'true';
-    const formDataStr = searchParams.get('formData');
-
-    if (!description) {
+    if (!businessDescription) {
       router.push('/?needBusiness=1');
       return;
     }
-
-    setBusinessDescription(description);
-    setIsStructuredData(structured);
-
-    if (structured && formDataStr) {
-      try {
-        const parsedFormData = JSON.parse(formDataStr);
-        setFormData(parsedFormData);
-        fetchRecommendations(description, structured, parsedFormData);
-      } catch {
-        fetchRecommendations(description);
-      }
-    } else {
-      fetchRecommendations(description);
-    }
-  }, [searchParams, router, fetchRecommendations]);
+    if (hasSentInitialMessage.current) return;
+    // Deferred so React Strict Mode's mount/unmount cycle cancels the timer instead of
+    // letting useChat's unmount cleanup abort an in-flight request.
+    const timer = setTimeout(() => {
+      hasSentInitialMessage.current = true;
+      startInitialRequest(businessDescription);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [businessDescription, router, startInitialRequest]);
 
   useEffect(() => {
     const onScroll = () => setShowScrollTop(window.scrollY > 480);
@@ -193,150 +79,33 @@ function ResultsContent() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const getDifficultyConfig = (difficulty: string) => {
-    const configs = {
-      Easy: {
-        bg: 'bg-emerald-500/10',
-        text: 'text-emerald-700 dark:text-emerald-400',
-        Icon: CheckCircle2,
-        label: 'Easy to implement',
-      },
-      Medium: {
-        bg: 'bg-amber-500/10',
-        text: 'text-amber-700 dark:text-amber-400',
-        Icon: Hexagon,
-        label: 'Moderate difficulty',
-      },
-      Advanced: {
-        bg: 'bg-red-500/10',
-        text: 'text-red-600 dark:text-red-400',
-        Icon: Star,
-        label: 'Advanced implementation',
-      },
-    };
-    return (
-      configs[difficulty as keyof typeof configs] || {
-        bg: 'bg-tertiary',
-        text: 'text-secondary',
-        Icon: Circle,
-        label: difficulty,
-      }
-    );
-  };
-
-  const sortRecommendationsByDifficulty = (recs: Recommendation[]) => {
-    const difficultyOrder = { Easy: 1, Medium: 2, Advanced: 3, High: 3 };
-    return [...recs].sort((a, b) => {
-      const aOrder = difficultyOrder[a.difficulty as keyof typeof difficultyOrder] || 4;
-      const bOrder = difficultyOrder[b.difficulty as keyof typeof difficultyOrder] || 4;
-      return aOrder - bOrder;
-    });
-  };
-
-  const getRecommendationIcon = (rec: Recommendation) => {
-    const title = rec.title.toLowerCase();
-    const category = rec.category.toLowerCase();
-    if (title.match(/schedule|appointment|booking|reservation/)) return CalendarCheck;
-    if (title.match(/reminder|follow/)) return Mail;
-    if (title.match(/marketing|campaign|promotion/)) return Megaphone;
-    if (title.match(/analytics|feedback|insight|report/)) return BarChart3;
-    if (title.match(/review|sentiment/)) return MessageCircle;
-    if (title.match(/customer|client|patient/)) return Users;
-    if (title.match(/automation|tool|auto/)) return Settings;
-    if (title.match(/social|post|instagram/)) return Share2;
-    if (title.match(/payment|invoice|cost|price/)) return DollarSign;
-    if (title.match(/complete|done|success/)) return CheckCircle2;
-    if (category.match(/analytics/)) return BarChart3;
-    if (category.match(/marketing/)) return Megaphone;
-    if (category.match(/customer/)) return Users;
-    if (category.match(/operations|automation/)) return Settings;
-    return Lightbulb;
-  };
-
   const handleRetry = () => {
-    if (isStructuredData && formData) {
-      fetchRecommendations(businessDescription, true, formData);
+    clearError();
+    setStartedAt(Date.now());
+    if (messages.length > 0) {
+      regenerate();
     } else {
-      fetchRecommendations(businessDescription);
+      sendMessage({ text: businessDescription });
     }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-[100dvh] bg-secondary" aria-busy="true" aria-live="polite">
-        <div className="max-w-5xl mx-auto px-4 pt-28 pb-16">
-          <div className="mb-10 max-w-xl">
-            <p className="text-xs tracking-[0.18em] text-accent uppercase mb-3 font-semibold">
-              Analyzing
-            </p>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-primary font-hero tracking-[-0.03em] mb-2">
-              Building your AI-native plan
-            </h1>
-            <p className="text-secondary text-sm sm:text-base mb-6">{statusLine}</p>
-            <IndeterminateProgressBar className="max-w-xs" />
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            {[0, 1, 2, 3].map((i) => (
-              <div
-                key={i}
-                className="rounded-2xl surface-card p-6 space-y-4"
-                style={
-                  reduceMotion
-                    ? undefined
-                    : { animationDelay: `${i * 40}ms` }
-                }
-              >
-                <div className="flex gap-3 items-center">
-                  <div className="w-10 h-10 rounded-xl skeleton-shimmer" />
-                  <div className="flex-1 space-y-2">
-                    <div className="h-4 w-2/3 skeleton-shimmer rounded" />
-                    <div className="h-3 w-1/3 skeleton-shimmer rounded" />
-                  </div>
-                </div>
-                <div className="h-3 w-full skeleton-shimmer rounded" />
-                <div className="h-3 w-5/6 skeleton-shimmer rounded" />
-                <div className="h-3 w-4/6 skeleton-shimmer rounded" />
-                <div className="flex gap-2 pt-2">
-                  <div className="h-6 w-16 skeleton-shimmer rounded-full" />
-                  <div className="h-6 w-20 skeleton-shimmer rounded-full" />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-[100dvh] bg-secondary flex items-center justify-center px-4">
-        <div className="text-center max-w-md w-full">
-          <div className="w-14 h-14 bg-red-500/10 rounded-2xl flex items-center justify-center mx-auto mb-5">
-            <AlertTriangle className="w-7 h-7 text-red-600 dark:text-red-400" aria-hidden="true" />
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-primary mb-3 font-hero tracking-[-0.02em]">
-            Something went wrong
-          </h1>
-          <p className="text-secondary mb-8 text-sm sm:text-base" role="alert">
-            {error}
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Button onClick={handleRetry} variant="primary" className="rounded-xl">
-              <RefreshCw className="w-4 h-4 mr-2" />
-              Try again
-            </Button>
-            <Button onClick={() => router.push('/')} variant="secondary" className="rounded-xl">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              New search
-            </Button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  const sorted = sortRecommendationsByDifficulty(recommendations);
+  const { recommendations, replacedTitles } = useMemo(() => getCurrentPlan(messages), [messages]);
+  const isBusy = status === 'submitted' || status === 'streaming';
+  const chatActions = useMemo(
+    () => ({
+      sendAction: (text: string) => {
+        setStartedAt(Date.now());
+        sendMessage({ text });
+      },
+      openConsultation: () => setShowConsultationModal(true),
+      isBusy,
+      replacedTitles,
+    }),
+    [sendMessage, isBusy, replacedTitles]
+  );
+  const userCaption = formData
+    ? `${formData.businessName} · ${formData.businessType} · detailed profile`
+    : undefined;
 
   return (
     <div className="min-h-[100dvh] bg-secondary">
@@ -374,188 +143,18 @@ function ResultsContent() {
         </div>
       </header>
 
-      <div className="max-w-5xl mx-auto px-4 pt-28 md:pt-32 pb-6">
-        <p className="text-xs tracking-[0.18em] text-accent uppercase mb-3 font-semibold">
-          Your AI-native plan
-        </p>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-primary mb-3 leading-[1.08] tracking-[-0.035em] font-hero max-w-2xl">
-          AI recommendations for your business
-        </h1>
-        <p className="text-base text-secondary max-w-xl leading-relaxed mb-8">
-          Prioritized by ease of implementation — start at the top.
-        </p>
-
-        {/* Business context */}
-        <div className="surface-card p-5 sm:p-6 rounded-2xl mb-10">
-          {isStructuredData && formData ? (
-            <div className="space-y-4">
-              <div>
-                <h2 className="text-lg font-bold text-primary font-display tracking-[-0.01em] mb-2">
-                  {formData.businessName}
-                </h2>
-                <div className="flex flex-wrap gap-2 text-xs">
-                  <span className="px-2.5 py-1 bg-accent/10 text-accent rounded-md font-medium">
-                    {formData.businessType}
-                  </span>
-                  <span className="px-2.5 py-1 bg-tertiary text-secondary rounded-md font-medium">
-                    {formData.companySize} employees
-                  </span>
-                  <span className="px-2.5 py-1 bg-tertiary text-secondary rounded-md font-medium">
-                    {formData.monthlyRevenue}/month
-                  </span>
-                </div>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                <div>
-                  <span className="font-medium text-primary">Primary goals</span>
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    {formData.primaryGoals.map((goal) => (
-                      <span key={goal} className="px-2 py-0.5 bg-tertiary text-secondary rounded text-xs">
-                        {goal}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <span className="font-medium text-primary">Focus areas</span>
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    {formData.focusAreas.map((area) => (
-                      <span key={area} className="px-2 py-0.5 bg-tertiary text-secondary rounded text-xs">
-                        {area}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <span className="font-medium text-primary">Budget</span>
-                  <span className="ml-2 text-secondary">{formData.budget}/month</span>
-                </div>
-                <div>
-                  <span className="font-medium text-primary">Timeline</span>
-                  <span className="ml-2 text-secondary">{formData.timeline}</span>
-                </div>
-              </div>
-              <p className="text-secondary text-sm border-t border-primary pt-3">
-                {formData.businessDescription}
-              </p>
-            </div>
-          ) : (
-            <p className="text-primary text-sm sm:text-base">
-              <span className="text-secondary font-medium">You described: </span>
-              <span className="font-semibold">{businessDescription}</span>
-            </p>
-          )}
-        </div>
-      </div>
-
-      <main className="max-w-5xl mx-auto px-4 pb-12">
-        {sorted.length === 0 ? (
-          <div className="rounded-2xl surface-card p-10 text-center">
-            <Lightbulb className="w-8 h-8 text-accent mx-auto mb-4" aria-hidden="true" />
-            <h2 className="text-xl font-semibold text-primary mb-2 font-display">
-              No recommendations yet
-            </h2>
-            <p className="text-secondary text-sm mb-6 max-w-md mx-auto">
-              We could not find matching tools for that description. Try adding more detail about your industry or challenges.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Button onClick={handleRetry} variant="primary" className="rounded-xl">
-                <RefreshCw className="w-4 h-4 mr-2" />
-                Generate again
-              </Button>
-              <Button onClick={() => router.push('/')} variant="secondary" className="rounded-xl">
-                Edit description
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
-            {sorted.map((recommendation, index) => {
-              const Icon = getRecommendationIcon(recommendation);
-              const difficultyConfig = getDifficultyConfig(recommendation.difficulty);
-              const DiffIcon = difficultyConfig.Icon;
-              return (
-                <motion.div
-                  key={recommendation.id}
-                  initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    delay: reduceMotion ? 0 : Math.min(index * 0.04, 0.2),
-                    duration: 0.28,
-                    ease: easeOut,
-                  }}
-                  className="h-full"
-                >
-                  <Card className="p-6 hover:border-secondary transition-[border-color] duration-200 flex flex-col h-full">
-                    <div className="flex items-start justify-between gap-3 mb-4">
-                      <div className="flex items-center gap-3 flex-1 min-w-0">
-                        <div className="w-10 h-10 bg-accent/10 rounded-xl flex items-center justify-center text-accent flex-shrink-0">
-                          <Icon className="w-5 h-5" aria-hidden="true" />
-                        </div>
-                        <h2 className="text-lg font-semibold text-primary leading-tight font-display tracking-[-0.01em]">
-                          {recommendation.title}
-                        </h2>
-                      </div>
-                      <span
-                        className={`px-2 py-0.5 rounded-md text-[11px] font-medium whitespace-nowrap shrink-0 ${getCategoryClass(
-                          recommendation.category
-                        )}`}
-                      >
-                        {recommendation.category}
-                      </span>
-                    </div>
-
-                    <p className="text-sm text-secondary mb-5 leading-relaxed flex-grow">
-                      {recommendation.description}
-                    </p>
-
-                    {(recommendation.suggestedTools?.length ?? 0) > 0 && (
-                      <div className="mb-5">
-                        <span className="text-xs font-medium text-tertiary block mb-2">
-                          Suggested tools
-                        </span>
-                        <div className="flex flex-wrap gap-1.5">
-                          {recommendation.suggestedTools.map((tool) => (
-                            <span
-                              key={tool}
-                              className="px-2 py-0.5 bg-tertiary text-secondary text-xs rounded-md font-medium"
-                            >
-                              {tool}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="mt-auto pt-4 border-t border-primary flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-secondary">
-                      <span
-                        className={`inline-flex items-center gap-1.5 font-medium ${difficultyConfig.text}`}
-                        aria-label={difficultyConfig.label}
-                      >
-                        <DiffIcon className="w-3.5 h-3.5" aria-hidden="true" />
-                        {recommendation.difficulty}
-                      </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-tertiary" aria-hidden="true" />
-                        <span className="font-medium text-primary tabular-nums">
-                          {recommendation.timeToImplement}
-                        </span>
-                      </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <DollarSign className="w-3.5 h-3.5 text-tertiary" aria-hidden="true" />
-                        <span className="font-medium text-primary tabular-nums">
-                          {recommendation.estimatedCost}
-                        </span>
-                      </span>
-                    </div>
-                  </Card>
-                </motion.div>
-              );
-            })}
-          </div>
-        )}
-
-        <ConnectWithMeSection onConnectClick={() => setShowConsultationModal(true)} />
+      <main className="max-w-3xl mx-auto px-4 pt-28 md:pt-32 pb-12">
+        <h1 className="sr-only">Your AI-native plan</h1>
+        <ChatActionsProvider value={chatActions}>
+          <ChatShell
+            messages={messages}
+            status={status}
+            error={error}
+            startedAt={startedAt}
+            userCaption={userCaption}
+            onRetry={handleRetry}
+          />
+        </ChatActionsProvider>
       </main>
 
       <Footer />
@@ -593,7 +192,7 @@ function ResultsContent() {
 
 export default function ResultsPage() {
   return (
-    <Suspense fallback={<ResultsSkeleton />}>
+    <Suspense fallback={<div className="min-h-[100dvh] bg-secondary" />}>
       <ResultsContent />
     </Suspense>
   );

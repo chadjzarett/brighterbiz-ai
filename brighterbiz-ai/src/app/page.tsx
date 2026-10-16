@@ -14,6 +14,7 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 import HomePageConsultationModal from '@/components/HomePageConsultationModal';
 import Footer from '@/components/Footer';
+import { ChatHandoff } from '@/components/chat/ChatHandoff';
 
 const easeOut = [0.23, 1, 0.32, 1] as const;
 
@@ -25,6 +26,7 @@ export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
   const [showConsultationModal, setShowConsultationModal] = useState(false);
+  const [handoffText, setHandoffText] = useState<string | null>(null);
   const router = useRouter();
   const reduceMotion = useReducedMotion();
 
@@ -76,9 +78,17 @@ export default function Home() {
     }, 120);
   };
 
+  useEffect(() => {
+    router.prefetch('/results');
+  }, [router]);
+
   const handleGetRecommendations = async (businessInput: string) => {
-    const encodedBusiness = encodeURIComponent(businessInput.trim());
-    router.push(`/results?business=${encodedBusiness}`);
+    const description = businessInput.trim();
+    if (!reduceMotion) {
+      setHandoffText(description);
+      await new Promise((resolve) => setTimeout(resolve, 420));
+    }
+    router.push(`/results?business=${encodeURIComponent(description)}`);
   };
 
   const scrollToInputField = () => {
@@ -97,6 +107,8 @@ export default function Home() {
 
   return (
     <div className="bg-primary min-h-[100dvh]">
+      <ChatHandoff text={handoffText} />
+
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-50 px-4 pt-4">
         <div className="max-w-5xl mx-auto">

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source "../../node_modules/streamdown/dist/*.js";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -502,8 +503,28 @@ input[type="number"] {
   animation: shimmer 1.4s ease-in-out infinite;
 }
 
+/* Status text that is still in progress, e.g. "Thinking…" in the chat */
+.text-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgb(var(--color-text-secondary)) 35%,
+    rgb(var(--color-text-primary)) 50%,
+    rgb(var(--color-text-secondary)) 65%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 2s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .skeleton-shimmer {
     animation: none;
+  }
+
+  .text-shimmer {
+    animation: none;
+    color: rgb(var(--color-text-secondary));
   }
 }
