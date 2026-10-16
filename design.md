@@ -122,7 +122,7 @@ Loaded via `next/font/google` in `layout.tsx`.
 | Spec | Value |
 | --- | --- |
 | Full-height sections | `min-h-[100dvh]` (never `h-screen` for heroes) |
-| Content width | Landing marketing: up to `max-w-6xl`; results: **`max-w-5xl`** (aligned) |
+| Content width | Landing marketing: up to `max-w-6xl`; results chat: **`max-w-3xl`** (reading measure) |
 | Page gutters | `px-4` → `sm:px-6` → `lg:px-8` |
 | Section vertical rhythm | ~`py-20 md:py-28` |
 | Radius scale | sm 6 / md 8 / lg 12 / xl 16 (`--radius-*`) |
@@ -158,16 +158,18 @@ Loaded via `next/font/google` in `layout.tsx`.
 | --- | --- |
 | Section enter | Once (`triggerOnce: true`); fade + small `y` (~8–10px) |
 | Buttons | `active:scale-[0.97]` |
-| Results cards | Short stagger on first paint |
-| Analyzing | Skeleton shimmer + indeterminate bar (linear sweep) |
+| Landing → chat | `ChatHandoff` overlay fades in (200ms) and slides the user bubble up (~340ms) before navigating; skipped under reduced motion |
+| Thinking | "Thinking…" with `.text-shimmer`; collapses to "Thought for Ns" when the answer starts |
+| Chat cards | Fade + small `y` as each card's tool input streams in; skeletons hold the remaining slots |
+| New messages | User bubbles slide in; the first message skips its entrance (the handoff already showed it) |
 | Reduced motion | Drop travel / loops; keep opacity/color; `useReducedMotion()` in Framer components |
 
 ### Waiting UX
 
-1. Landing form: brief “Starting analysis…” then navigate — **no fake progress bar**.  
-2. Results: skeleton grid matching card layout + status line updates + **indeterminate** bar.  
-3. Errors: icon (not emoji) + **Retry** + **New search**.  
-4. Empty recommendations: guidance + regenerate / edit description.
+1. Landing form: brief “Starting analysis…” plus the chat handoff, then navigate — **no fake progress bar**.  
+2. Results: the model's own thinking steps stream first, then cards stream in with skeletons for unfilled slots.  
+3. Errors: an assistant message with the user-facing error + **Try again** (regenerates the last turn).  
+4. Empty recommendations: assistant message with guidance + **Try again**.
 
 ---
 
@@ -177,12 +179,19 @@ Loaded via `next/font/google` in `layout.tsx`.
 | --- | --- | --- |
 | Button | `components/ui/button.tsx` | Variants: primary, secondary, ghost, destructive, outline, link; sizes sm–xl, icon |
 | Accordion | `components/ui/accordion.tsx` | FAQ; opacity/height open with Framer |
-| Card | `components/ui/card.tsx` | Results recommendation shells |
+| Card | `components/ui/card.tsx` | Generic card shell |
+| ChatShell | `components/chat/ChatShell.tsx` | Message list, auto-scroll, retry and empty states |
+| UserMessage / AssistantMessage | `components/chat/` | Right-aligned `bg-tertiary` bubble / avatar + unboxed reply with `aria-live` |
+| ThinkingBlock | `components/chat/ThinkingBlock.tsx` | Collapsible model-written steps |
+| RecommendationCard(Group) | `components/chat/` | `surface-card` cards in a 2-col (`lg`) grid; actions: Tell me more, Setup, Swap; "Swapped out" state |
+| SuggestionChips | `components/chat/SuggestionChips.tsx` | Pill follow-ups under the latest reply; hide once asked |
+| ConsultationCard | `components/chat/ConsultationCard.tsx` | Ink CTA after the first plan; opens `ConsultationModal` |
+| ChatComposer | `components/chat/ChatComposer.tsx` | Sticky bottom input; Enter sends, Shift+Enter newline, stop while streaming, turn-limit notice |
+| MessageMarkdown | `components/chat/MessageMarkdown.tsx` | Streamdown with app typography; no tables, code blocks, or headings above h3 |
 | EnhancedForm | `components/EnhancedForm.tsx` | Hero textarea + submit; validation 10–500 chars |
 | ProgressTracker / IndeterminateProgressBar | `components/ProgressTracker.tsx` | Prefer indeterminate for waits |
 | ThemeToggle | `components/ThemeToggle.tsx` | Light/dark; accent focus ring |
 | FloatingConnectButton | `components/FloatingConnectButton.tsx` | Scroll-gated; expands to consult CTA |
-| ConnectWithMeSection | `components/ConnectWithMeSection.tsx` | Ink band CTA on results |
 | Footer | `components/Footer.tsx` | Links + social |
 | SectionWrapper | `components/SmoothNavigation.tsx` | In-view once animation |
 
@@ -212,23 +221,18 @@ Loaded via `next/font/google` in `layout.tsx`.
 | FAQ | Left-aligned intro + accordion |
 | Final CTA | Ink band, asymmetric copy + button |
 
-### Analyzing (results loading)
+### Results chat (`/results`)
 
 | Spec | Value |
 | --- | --- |
-| Layout | Same `max-w-5xl` as results |
-| Content | Title + live status + indeterminate bar + **4 skeleton cards** |
-| Atmosphere | No blue/violet orbs |
-
-### Results (`/results`)
-
-| Spec | Value |
-| --- | --- |
-| Width | `max-w-5xl` throughout |
-| Sort | Easy → Medium → Advanced |
-| Cards | Icon + title + category tint + description + tools + quiet meta row (difficulty icon, time, cost) |
+| Width | `max-w-3xl`, `space-y-8` between messages |
+| First turn | User bubble (business description) → thinking steps → one-line intro → 4 cards → consult card → suggestion chips |
+| Sort | The model orders cards Easy → Advanced; no client re-sort (avoids reordering when streaming ends) |
+| Cards | Icon + title + category tint + description + tools + quiet meta row (difficulty icon, time, cost) + action row |
 | Difficulty icons | Lucide: CheckCircle2 / Hexagon / Star |
-| Chrome | One primary floating consult; scroll-to-top only after ~480px scroll |
+| Follow-ups | Text answers in markdown, under ~200 words; swaps return one replacement card |
+| Guardrails | 10 user turns per session (client + server), 1,000-char messages, history trimmed to the plan + recent messages; off-topic requests get a short redirect |
+| Chrome | Sticky composer at the bottom; floating consult; scroll-to-top only after ~480px scroll (raised above the composer below `lg`) |
 
 ---
 
@@ -277,8 +281,11 @@ brighterbiz-ai/
 │   ├── globals.css          # Tokens, utilities, motion, skeletons
 │   ├── layout.tsx           # Fonts + ThemeProvider
 │   ├── page.tsx             # Landing
-│   └── results/page.tsx     # Analyzing + results
+│   ├── results/page.tsx     # Chat results (useChat)
+│   └── api/chat/route.ts    # streamText with think + presentRecommendations tools
 ├── src/components/          # Shared UI + marketing sections
+│   └── chat/                # Chat UI (shell, messages, cards, composer)
+├── src/lib/                 # Prompts, tools, recommendation types, chat limits
 └── src/providers/
     └── theme-provider.tsx   # Light / dark
 ```
@@ -290,5 +297,6 @@ brighterbiz-ai/
 | Date | Change |
 | --- | --- |
 | 2026-09 | Overhaul: emerald accent, Outfit body, asymmetric landing, honest wait UX, quieter motion, aligned results layout |
+| 2026-10 | Results become a streaming chat: thinking steps, in-chat cards with actions, suggestion chips, consult card, free-form composer with turn limit |
 
 When changing visual language, update **this file** and `globals.css` together.

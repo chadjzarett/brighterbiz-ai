@@ -22,14 +22,14 @@ const actionButtonClass =
   'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-tertiary text-secondary hover:text-primary hover:bg-hover active:scale-[0.97] transition-[transform,color,background-color] duration-160 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100';
 
 function RecommendationActions({ title }: { title: string }) {
-  const { sendAction, isBusy } = useChatActions();
+  const { sendAction, canSend } = useChatActions();
 
   return (
     <div className="flex flex-wrap items-center gap-2 pt-3">
       <button
         type="button"
         className={actionButtonClass}
-        disabled={isBusy}
+        disabled={!canSend}
         onClick={() => sendAction(actionMessages.tellMeMore(title))}
       >
         Tell me more
@@ -37,7 +37,7 @@ function RecommendationActions({ title }: { title: string }) {
       <button
         type="button"
         className={actionButtonClass}
-        disabled={isBusy}
+        disabled={!canSend}
         onClick={() => sendAction(actionMessages.setup(title))}
       >
         How do I set it up?
@@ -45,7 +45,7 @@ function RecommendationActions({ title }: { title: string }) {
       <button
         type="button"
         className={`${actionButtonClass} ml-auto`}
-        disabled={isBusy}
+        disabled={!canSend}
         onClick={() => sendAction(actionMessages.swap(title))}
         aria-label={`Not a fit: swap "${title}" for a different recommendation`}
       >

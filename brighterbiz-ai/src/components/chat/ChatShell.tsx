@@ -5,10 +5,15 @@ import type { ChatStatus } from 'ai';
 import { RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { ChatUIMessage } from '@/lib/chat-tools';
+import { getMessageText } from '@/lib/chat-limits';
+import { useChatActions } from './ChatActionsContext';
 import { UserMessage } from './UserMessage';
 import { AssistantMessage } from './AssistantMessage';
 import { ConsultationCard } from './ConsultationCard';
 import { SuggestionChips, SUGGESTIONS } from './SuggestionChips';
+
+/** Height of the sticky composer, so auto-scroll lands content above it. */
+const COMPOSER_CLEARANCE_PX = 112;
 
 const FALLBACK_ERROR = 'We could not generate recommendations. Check your connection and try again.';
 
@@ -20,13 +25,6 @@ function getErrorText(error: Error) {
     // Not a JSON error body; stream errors arrive as plain user-facing text.
   }
   return error.message || FALLBACK_ERROR;
-}
-
-function getMessageText(message: ChatUIMessage) {
-  return message.parts
-    .map((part) => (part.type === 'text' ? part.text : ''))
-    .join('')
-    .trim();
 }
 
 function hasRecommendations(message: ChatUIMessage) {
@@ -67,19 +65,23 @@ interface ChatShellProps {
 
 export function ChatShell({ messages, status, error, startedAt, userCaption, onRetry }: ChatShellProps) {
   const endRef = useRef<HTMLDivElement>(null);
+  const { canSend } = useChatActions();
   const isBusy = status === 'submitted' || status === 'streaming';
   const lastMessage = messages.at(-1);
   const awaitingFirstPart = isBusy && lastMessage?.role === 'user';
-  const showEmptyState =
-    status === 'ready' && lastMessage?.role === 'assistant' && !hasDeliveredAnswer(lastMessage);
   const firstPlanMessageId = messages.find(
     (message) => message.role === 'assistant' && hasRecommendations(message)
   )?.id;
+  const showEmptyState =
+    status === 'ready' &&
+    !firstPlanMessageId &&
+    lastMessage?.role === 'assistant' &&
+    !hasDeliveredAnswer(lastMessage);
   const askedTexts = new Set(
     messages.filter((message) => message.role === 'user').map(getMessageText)
   );
   const suggestions =
-    status === 'ready' && !error && firstPlanMessageId
+    canSend && !error && firstPlanMessageId
       ? SUGGESTIONS.filter((suggestion) => !askedTexts.has(suggestion))
       : [];
 
@@ -97,7 +99,8 @@ export function ChatShell({ messages, status, error, startedAt, userCaption, onR
       end.scrollIntoView({ block: 'end', behavior: reduceMotion ? 'auto' : 'smooth' });
       return;
     }
-    const distanceBelowViewport = end.getBoundingClientRect().bottom - window.innerHeight;
+    const distanceBelowViewport =
+      end.getBoundingClientRect().bottom + COMPOSER_CLEARANCE_PX - window.innerHeight;
     if (distanceBelowViewport > 0 && distanceBelowViewport < 320) {
       end.scrollIntoView({ block: 'end' });
     }
@@ -145,7 +148,7 @@ export function ChatShell({ messages, status, error, startedAt, userCaption, onR
         </AssistantMessage>
       )}
 
-      <div ref={endRef} />
+      <div ref={endRef} style={{ scrollMarginBottom: COMPOSER_CLEARANCE_PX }} />
     </div>
   );
 }

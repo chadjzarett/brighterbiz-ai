@@ -13,7 +13,7 @@ export const SUGGESTIONS = [
 
 export function SuggestionChips({ suggestions }: { suggestions: string[] }) {
   const reduceMotion = useReducedMotion();
-  const { sendAction, isBusy } = useChatActions();
+  const { sendAction, canSend } = useChatActions();
 
   if (suggestions.length === 0) return null;
 
@@ -29,7 +29,7 @@ export function SuggestionChips({ suggestions }: { suggestions: string[] }) {
         <button
           key={suggestion}
           type="button"
-          disabled={isBusy}
+          disabled={!canSend}
           onClick={() => sendAction(suggestion)}
           className="px-3.5 py-2 rounded-full border border-primary bg-primary text-sm text-secondary hover:text-primary hover:border-secondary active:scale-[0.97] transition-[transform,color,border-color] duration-160 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
         >

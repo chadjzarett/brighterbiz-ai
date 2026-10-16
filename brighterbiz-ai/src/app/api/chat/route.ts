@@ -8,6 +8,14 @@ import {
 } from 'ai';
 import { openai } from '@ai-sdk/openai';
 import { chatTools, type ChatUIMessage } from '@/lib/chat-tools';
+import {
+  countUserTurns,
+  getMessageText,
+  MAX_MESSAGE_CHARS,
+  MAX_USER_TURNS,
+  TURN_LIMIT_MESSAGE,
+  trimHistory,
+} from '@/lib/chat-limits';
 import { buildChatInstructions } from '@/lib/prompts';
 import type { BusinessFormData } from '@/lib/recommendations';
 
@@ -28,6 +36,18 @@ export async function POST(request: Request) {
     return Response.json({ error: 'Business description is required' }, { status: 400 });
   }
 
+  if (countUserTurns(messages) > MAX_USER_TURNS) {
+    return Response.json({ error: TURN_LIMIT_MESSAGE }, { status: 429 });
+  }
+
+  const latestUserMessage = messages.findLast((message) => message.role === 'user');
+  if (latestUserMessage && getMessageText(latestUserMessage).length > MAX_MESSAGE_CHARS) {
+    return Response.json(
+      { error: `Please keep messages under ${MAX_MESSAGE_CHARS} characters.` },
+      { status: 413 }
+    );
+  }
+
   if (!process.env.OPENAI_API_KEY) {
     return Response.json(
       { error: 'OpenAI API key is not configured. Please check your environment variables.' },
@@ -39,7 +59,7 @@ export async function POST(request: Request) {
     model: openai('gpt-6-luna'),
     reasoning: 'none',
     instructions: buildChatInstructions(formData),
-    messages: await convertToModelMessages(messages),
+    messages: await convertToModelMessages(trimHistory(messages)),
     tools: chatTools,
     stopWhen: [hasToolCall('presentRecommendations'), isStepCount(4)],
     maxOutputTokens: 2500,

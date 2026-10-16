@@ -12,6 +12,8 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import Footer from '@/components/Footer';
 import { ChatShell } from '@/components/chat/ChatShell';
 import { ChatActionsProvider } from '@/components/chat/ChatActionsContext';
+import { ChatComposer } from '@/components/chat/ChatComposer';
+import { countUserTurns, MAX_USER_TURNS } from '@/lib/chat-limits';
 import type { ChatUIMessage } from '@/lib/chat-tools';
 import { getCurrentPlan } from '@/lib/chat-plan';
 import type { BusinessFormData } from '@/lib/recommendations';
@@ -46,7 +48,7 @@ function ResultsContent() {
     [formData]
   );
 
-  const { messages, sendMessage, regenerate, status, error, clearError } = useChat<ChatUIMessage>({
+  const { messages, sendMessage, regenerate, stop, status, error, clearError } = useChat<ChatUIMessage>({
     transport,
   });
 
@@ -91,17 +93,20 @@ function ResultsContent() {
 
   const { recommendations, replacedTitles } = useMemo(() => getCurrentPlan(messages), [messages]);
   const isBusy = status === 'submitted' || status === 'streaming';
+  const turnsLeft = MAX_USER_TURNS - countUserTurns(messages);
+  const canSend = !isBusy && turnsLeft > 0;
   const chatActions = useMemo(
     () => ({
       sendAction: (text: string) => {
+        if (!canSend) return;
         setStartedAt(Date.now());
         sendMessage({ text });
       },
       openConsultation: () => setShowConsultationModal(true),
-      isBusy,
+      canSend,
       replacedTitles,
     }),
-    [sendMessage, isBusy, replacedTitles]
+    [sendMessage, canSend, replacedTitles]
   );
   const userCaption = formData
     ? `${formData.businessName} · ${formData.businessType} · detailed profile`
@@ -143,7 +148,7 @@ function ResultsContent() {
         </div>
       </header>
 
-      <main className="max-w-3xl mx-auto px-4 pt-28 md:pt-32 pb-12">
+      <main className="max-w-3xl mx-auto px-4 pt-28 md:pt-32 pb-6">
         <h1 className="sr-only">Your AI-native plan</h1>
         <ChatActionsProvider value={chatActions}>
           <ChatShell
@@ -153,6 +158,12 @@ function ResultsContent() {
             startedAt={startedAt}
             userCaption={userCaption}
             onRetry={handleRetry}
+          />
+          <ChatComposer
+            isBusy={isBusy}
+            isReady={recommendations.length > 0}
+            turnsLeft={turnsLeft}
+            onStop={stop}
           />
         </ChatActionsProvider>
       </main>
@@ -172,7 +183,7 @@ function ResultsContent() {
             onClick={() =>
               window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })
             }
-            className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 w-11 h-11 sm:w-12 sm:h-12 bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 rounded-full shadow-md z-40 flex items-center justify-center border border-primary cursor-pointer active:scale-[0.97] transition-transform duration-160"
+            className="fixed bottom-28 right-4 lg:bottom-6 lg:right-6 w-11 h-11 sm:w-12 sm:h-12 bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 rounded-full shadow-md z-40 flex items-center justify-center border border-primary cursor-pointer active:scale-[0.97] transition-transform duration-160"
             aria-label="Scroll to top"
           >
             <ChevronUp className="w-4 h-4 sm:w-5 sm:h-5" />
