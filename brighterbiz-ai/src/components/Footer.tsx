@@ -7,7 +7,6 @@ import { Lightbulb, ArrowUpRight, ChevronUp, Mail, Linkedin, Twitter } from 'luc
 const footerLinks = {
   product: [
     { label: 'AI Recommendations', href: '#hero' },
-    { label: 'Features', href: '#features' },
     { label: 'Examples', href: '#examples' },
     { label: 'FAQ', href: '#faq' },
   ],

@@ -465,33 +465,38 @@ input[type="number"] {
 }
 
 /* ============================================ */
-/* ACCORDION ANIMATIONS                         */
+/* FAQ ACCORDION                                */
 /* ============================================ */
 
-@keyframes accordion-down {
-  from {
-    height: 0;
-  }
-  to {
-    height: var(--radix-accordion-content-height);
-  }
+.faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    grid-template-rows 150ms var(--ease-out),
+    opacity 150ms var(--ease-out);
 }
 
-@keyframes accordion-up {
-  from {
-    height: var(--radix-accordion-content-height);
-  }
-  to {
-    height: 0;
-  }
+.faq-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  pointer-events: auto;
+  transition-duration: 200ms;
 }
 
-.animate-accordion-down {
-  animation: accordion-down 0.2s ease-out;
-}
+@media (prefers-reduced-motion: reduce) {
+  .faq-panel {
+    transition:
+      opacity 200ms ease,
+      grid-template-rows 0s linear 200ms;
+  }
 
-.animate-accordion-up {
-  animation: accordion-up 0.2s ease-out;
+  .faq-panel[data-open="true"] {
+    transition:
+      opacity 200ms ease,
+      grid-template-rows 0s linear 0s;
+  }
 }
 
 /* ============================================ */
@@ -504,6 +509,22 @@ input[type="number"] {
     var(--highlight-hairline),
     var(--elevate-card),
     0 0 0 1px rgb(var(--color-accent) / 0.1);
+}
+
+.hero-type-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 1px;
+  border-radius: 1px;
+  background: rgb(var(--color-text-primary));
+  transform: translateY(2px);
+  animation: hero-caret-pulse 1.05s ease-in-out infinite;
+}
+
+@keyframes hero-caret-pulse {
+  0%, 42% { opacity: 1; }
+  58%, 100% { opacity: 0.12; }
 }
 
 @property --border-beam-angle {
@@ -557,6 +578,21 @@ input[type="number"] {
   animation: shimmer 2s linear infinite;
 }
 
+/* Quiet running mark beside "Thinking…" */
+.status-pulse {
+  animation: status-pulse 1.6s var(--ease-in-out) infinite;
+}
+
+@keyframes status-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .skeleton-shimmer {
     animation: none;
@@ -565,5 +601,10 @@ input[type="number"] {
   .text-shimmer {
     animation: none;
     color: rgb(var(--color-text-secondary));
+  }
+
+  .status-pulse {
+    animation: none;
+    opacity: 1;
   }
 }

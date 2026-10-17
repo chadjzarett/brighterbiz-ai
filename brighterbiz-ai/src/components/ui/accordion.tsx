@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import { ChevronDown } from "lucide-react"
-import { motion, AnimatePresence } from "framer-motion"
 import { cn } from "@/lib/utils"
 
 interface AccordionProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -10,7 +9,7 @@ interface AccordionProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const Accordion = ({ className, children, ...props }: AccordionProps) => (
-  <div className={cn("w-full space-y-3", className)} {...props}>
+  <div className={cn("w-full border-t border-primary", className)} {...props}>
     {children}
   </div>
 )
@@ -20,14 +19,7 @@ interface AccordionItemProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const AccordionItem = ({ className, children, ...props }: AccordionItemProps) => (
-  <div
-    className={cn(
-      "rounded-2xl surface-card transition-[border-color] duration-200",
-      "hover:border-secondary",
-      className
-    )}
-    {...props}
-  >
+  <div className={cn("border-b border-primary", className)} {...props}>
     {children}
   </div>
 )
@@ -40,27 +32,26 @@ interface AccordionTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonEle
 
 const AccordionTrigger = ({ className, children, isOpen, onToggle, ...props }: AccordionTriggerProps) => (
   <button
+    type="button"
     onClick={onToggle}
     className={cn(
-      "flex w-full items-center justify-between px-6 py-5 text-left font-medium transition-colors duration-200",
-      "hover:text-primary",
-      isOpen && "pb-2",
+      "-mx-2 flex w-[calc(100%+1rem)] items-center justify-between gap-4 rounded-lg px-2 py-3.5 text-left cursor-pointer",
+      "transition-colors duration-160",
+      "active:bg-tertiary/60",
+      "[@media(hover:hover)_and_(pointer:fine)]:hover:bg-tertiary/50",
+      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30",
       className
     )}
     aria-expanded={isOpen}
     {...props}
   >
     {children}
-    <div
+    <ChevronDown
       className={cn(
-        "ml-4 flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-[background-color,transform] duration-200",
-        isOpen
-          ? "bg-accent/10 rotate-180"
-          : "bg-tertiary"
+        "h-4 w-4 shrink-0 text-secondary transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
+        isOpen && "rotate-180"
       )}
-    >
-      <ChevronDown className="h-4 w-4 text-secondary" />
-    </div>
+    />
   </button>
 )
 
@@ -69,24 +60,14 @@ interface AccordionContentProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode
 }
 
-const AccordionContent = ({ className, children, isOpen }: AccordionContentProps) => {
-  return (
-    <AnimatePresence initial={false}>
-      {isOpen && (
-        <motion.div
-          initial={{ height: 0, opacity: 0 }}
-          animate={{ height: "auto", opacity: 1 }}
-          exit={{ height: 0, opacity: 0 }}
-          transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
-          className="overflow-hidden"
-        >
-          <div className={cn("px-6 pb-5 pt-1 text-[15px] leading-relaxed text-secondary max-w-prose", className)}>
-            {children}
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  )
-}
+const AccordionContent = ({ className, children, isOpen }: AccordionContentProps) => (
+  <div className="faq-panel" data-open={isOpen ? "true" : "false"} aria-hidden={!isOpen}>
+    <div className="overflow-hidden min-h-0">
+      <div className={cn("pb-3.5 text-[15px] leading-relaxed text-secondary max-w-prose", className)}>
+        {children}
+      </div>
+    </div>
+  </div>
+)
 
 export { Accordion, AccordionItem, AccordionTrigger, AccordionContent }

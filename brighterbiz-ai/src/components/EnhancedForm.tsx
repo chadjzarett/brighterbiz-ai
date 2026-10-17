@@ -14,13 +14,25 @@ const MIN_LENGTH = 10;
 const MAX_LENGTH = 500;
 const MAX_TEXTAREA_HEIGHT = 160;
 
+const ROTATING_PROMPTS = [
+  'I own a fitness studio in Austin',
+  'I run a small pizza shop downtown',
+  'I manage a family dental practice',
+  'I sell handmade candles online',
+  'I run a landscaping crew of four',
+  'I own a neighborhood coffee shop',
+  'I book clients for a hair salon',
+  'I run a two-person plumbing company',
+];
+
 export const EnhancedForm = ({
   onSubmit,
-  placeholder = "e.g., I run a small bakery in downtown Portland...",
+  placeholder = 'Describe your business…',
   className = ''
 }: EnhancedFormProps) => {
   const [inputValue, setInputValue] = useState('');
   const [isFocused, setIsFocused] = useState(false);
+  const [ghost, setGhost] = useState<string | null>(null);
   const [isMobile, setIsMobile] = useState(false);
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -70,6 +82,69 @@ export const EnhancedForm = ({
       return () => clearTimeout(t);
     }
   }, [isKeyboardOpen, isFocused, isMobile]);
+
+  useEffect(() => {
+    if (inputValue || isFocused) {
+      setGhost(null);
+      return;
+    }
+
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (media.matches) {
+      setGhost(null);
+      return;
+    }
+
+    let phraseIndex = 0;
+    let charIndex = 0;
+    let deleting = false;
+    let timer = 0;
+    let cancelled = false;
+
+    const schedule = (fn: () => void, ms: number) => {
+      timer = window.setTimeout(() => {
+        if (cancelled) return;
+        if (document.visibilityState === 'hidden') {
+          schedule(fn, 200);
+          return;
+        }
+        fn();
+      }, ms);
+    };
+
+    const tick = () => {
+      const phrase = ROTATING_PROMPTS[phraseIndex];
+      if (!deleting) {
+        charIndex += 1;
+        setGhost(phrase.slice(0, charIndex));
+        if (charIndex >= phrase.length) {
+          deleting = true;
+          schedule(tick, 1700);
+          return;
+        }
+        schedule(tick, 42);
+        return;
+      }
+
+      charIndex -= 1;
+      setGhost(phrase.slice(0, Math.max(charIndex, 0)));
+      if (charIndex <= 0) {
+        deleting = false;
+        phraseIndex = (phraseIndex + 1) % ROTATING_PROMPTS.length;
+        schedule(tick, 360);
+        return;
+      }
+      schedule(tick, 18);
+    };
+
+    setGhost('');
+    schedule(tick, 520);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [inputValue, isFocused]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const value = e.target.value;
@@ -128,39 +203,51 @@ export const EnhancedForm = ({
             ${errors.business ? 'border-red-500' : ''}
           `}
         >
-          <textarea
-            ref={textareaRef}
-            id="business-input"
-            value={inputValue}
-            onChange={(e) => {
-              handleInputChange(e);
-              resize();
-            }}
-            onKeyDown={handleKeyDown}
-            onFocus={() => {
-              setIsFocused(true);
-              if (isMobile) setTimeout(() => setIsKeyboardOpen(true), 100);
-            }}
-            onBlur={() => {
-              setIsFocused(false);
-              if (isMobile) setTimeout(() => setIsKeyboardOpen(false), 100);
-            }}
-            placeholder={placeholder}
-            rows={1}
-            disabled={isSubmitting}
-            aria-invalid={!!errors.business}
-            aria-describedby={errors.business ? "business-error" : "business-hint"}
-            className="
-              flex-1 resize-none bg-transparent
-              min-h-[44px] max-h-40 rounded-[20px]
-              border-0 shadow-none outline-none
-              py-2.5 text-[15px] leading-6 text-primary
-              placeholder:text-tertiary
-              focus:border-0 focus:shadow-none focus:outline-none
-              focus-visible:border-0 focus-visible:shadow-none focus-visible:outline-none
-              disabled:opacity-50 disabled:cursor-not-allowed
-            "
-          />
+          <div className="relative flex-1 min-w-0">
+            <textarea
+              ref={textareaRef}
+              id="business-input"
+              value={inputValue}
+              onChange={(e) => {
+                handleInputChange(e);
+                resize();
+              }}
+              onKeyDown={handleKeyDown}
+              onFocus={() => {
+                setIsFocused(true);
+                setGhost(null);
+                if (isMobile) setTimeout(() => setIsKeyboardOpen(true), 100);
+              }}
+              onBlur={() => {
+                setIsFocused(false);
+                if (isMobile) setTimeout(() => setIsKeyboardOpen(false), 100);
+              }}
+              placeholder={ghost === null ? placeholder : ''}
+              rows={1}
+              disabled={isSubmitting}
+              aria-invalid={!!errors.business}
+              aria-describedby={errors.business ? "business-error" : "business-hint"}
+              className="
+                w-full resize-none bg-transparent
+                min-h-[44px] max-h-40 rounded-[20px]
+                border-0 shadow-none outline-none
+                py-2.5 text-[15px] leading-6 text-primary
+                placeholder:text-tertiary
+                focus:border-0 focus:shadow-none focus:outline-none
+                focus-visible:border-0 focus-visible:shadow-none focus-visible:outline-none
+                disabled:opacity-50 disabled:cursor-not-allowed
+              "
+            />
+            {ghost !== null && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 overflow-hidden py-2.5 pr-1 text-[15px] leading-6 text-tertiary"
+              >
+                <span>{ghost}</span>
+                <span className="hero-type-caret" />
+              </div>
+            )}
+          </div>
 
           <button
             type="button"
@@ -189,7 +276,7 @@ export const EnhancedForm = ({
         <div className="flex items-center justify-between gap-3 px-2 min-h-5">
           {!errors.business ? (
             <p id="business-hint" className="text-xs text-tertiary">
-              Describe your business in one or two sentences.  The press enter to continue.
+              Describe your business in one or two sentences. Then press Enter to continue.
             </p>
           ) : (
             <p

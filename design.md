@@ -159,7 +159,7 @@ Loaded via `next/font/google` in `layout.tsx`.
 | Section enter | Once (`triggerOnce: true`); fade + small `y` (~8–10px) |
 | Buttons | `active:scale-[0.97]` |
 | Landing → chat | `ChatHandoff` overlay fades in (200ms) and slides the user bubble up (~340ms) before navigating; skipped under reduced motion |
-| Thinking | "Thinking…" with `.text-shimmer`; collapses to "Thought for Ns" when the answer starts |
+| Thinking | "Thinking…" with `.text-shimmer` and a quiet status mark; steps sit on a thin rail and collapse to "Thought for Ns" when the answer starts |
 | Chat cards | Fade + small `y` as each card's tool input streams in; skeletons hold the remaining slots |
 | New messages | User bubbles slide in; the first message skips its entrance (the handoff already showed it) |
 | Reduced motion | Drop travel / loops; keep opacity/color; `useReducedMotion()` in Framer components |
@@ -215,9 +215,8 @@ Loaded via `next/font/google` in `layout.tsx`.
 | --- | --- |
 | Hero | **Asymmetric**: copy left (`lg:col-span-5`), form right (`lg:col-span-7`). Promise is a conversation: four recommendations, then follow-ups. Primary action is **See my plan**. Header pill stays **Try For Free**. |
 | First viewport | Brand eyebrow + H1 + short support + trust line + form — no stats strip in hero |
-| How it works | Zig-zag numbered steps (`01`–`03`): describe, thinking + four tools, ask follow-ups. Not three equal cards |
-| Value props | Mixed: open borders + one ink panel (“Ask”) |
-| Examples | Asymmetric grid; named sample businesses; static (non-interactive) card action row on the lead example |
+| How it works | Zig-zag numbered steps (`01`–`03`) with product stills: composer, thinking + cards, follow-up + free 30-minute consult. The only section that looks like the product. Not three equal cards |
+| Examples | Asymmetric grid of other trades (restaurant, studio, dental). Outcome first, tool second. No chat chips |
 | FAQ | Left-aligned intro + accordion. Covers follow-ups, swap, the 10-turn session, and that the description is not stored as an account |
 | Final CTA | Ink band, asymmetric copy + **See my plan** |
 
