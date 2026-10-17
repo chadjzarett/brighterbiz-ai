@@ -213,13 +213,13 @@ Loaded via `next/font/google` in `layout.tsx`.
 
 | Zone | Spec |
 | --- | --- |
-| Hero | **Asymmetric**: copy left (`lg:col-span-5`), form right (`lg:col-span-7`) |
+| Hero | **Asymmetric**: copy left (`lg:col-span-5`), form right (`lg:col-span-7`). Promise is a conversation: four recommendations, then follow-ups. Primary action is **See my plan**. Header pill stays **Try For Free**. |
 | First viewport | Brand eyebrow + H1 + short support + trust line + form — no stats strip in hero |
-| How it works | Zig-zag numbered steps (`01`–`03`), not three equal cards |
-| Value props | Mixed: open borders + one ink panel (“Seconds”) |
-| Examples | Asymmetric grid; named sample businesses; quieter meta (no ping dots) |
-| FAQ | Left-aligned intro + accordion |
-| Final CTA | Ink band, asymmetric copy + button |
+| How it works | Zig-zag numbered steps (`01`–`03`): describe, thinking + four tools, ask follow-ups. Not three equal cards |
+| Value props | Mixed: open borders + one ink panel (“Ask”) |
+| Examples | Asymmetric grid; named sample businesses; static (non-interactive) card action row on the lead example |
+| FAQ | Left-aligned intro + accordion. Covers follow-ups, swap, the 10-turn session, and that the description is not stored as an account |
+| Final CTA | Ink band, asymmetric copy + **See my plan** |
 
 ### Results chat (`/results`)
 
@@ -298,5 +298,6 @@ brighterbiz-ai/
 | --- | --- |
 | 2026-09 | Overhaul: emerald accent, Outfit body, asymmetric landing, honest wait UX, quieter motion, aligned results layout |
 | 2026-10 | Results become a streaming chat: thinking steps, in-chat cards with actions, suggestion chips, consult card, free-form composer with turn limit |
+| 2026-10 | Landing copy matches the chat: follow-ups, swap, and a session — not a one-shot list |
 
 When changing visual language, update **this file** and `globals.css` together.

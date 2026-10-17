@@ -2,14 +2,12 @@
 
 import { useState, useEffect, useMemo, useRef, useCallback, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
 import { Button } from '@/components/ui/button';
 import FloatingConnectButton from '@/components/FloatingConnectButton';
 import ConsultationModal from '@/components/ConsultationModal';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import Footer from '@/components/Footer';
 import { ChatShell } from '@/components/chat/ChatShell';
 import { ChatActionsProvider } from '@/components/chat/ChatActionsContext';
 import { ChatComposer } from '@/components/chat/ChatComposer';
@@ -17,9 +15,7 @@ import { countUserTurns, MAX_USER_TURNS } from '@/lib/chat-limits';
 import type { ChatUIMessage } from '@/lib/chat-tools';
 import { getCurrentPlan } from '@/lib/chat-plan';
 import type { BusinessFormData } from '@/lib/recommendations';
-import { ArrowLeft, Lightbulb, ChevronUp } from 'lucide-react';
-
-const easeOut = [0.23, 1, 0.32, 1] as const;
+import { ArrowLeft, Lightbulb } from 'lucide-react';
 
 function parseFormData(raw: string | null): BusinessFormData | undefined {
   if (!raw) return undefined;
@@ -33,9 +29,7 @@ function parseFormData(raw: string | null): BusinessFormData | undefined {
 function ResultsContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const reduceMotion = useReducedMotion();
   const [showConsultationModal, setShowConsultationModal] = useState(false);
-  const [showScrollTop, setShowScrollTop] = useState(false);
   const [startedAt, setStartedAt] = useState<number>();
   const hasSentInitialMessage = useRef(false);
 
@@ -75,12 +69,6 @@ function ResultsContent() {
     return () => clearTimeout(timer);
   }, [businessDescription, router, startInitialRequest]);
 
-  useEffect(() => {
-    const onScroll = () => setShowScrollTop(window.scrollY > 480);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
   const handleRetry = () => {
     clearError();
     setStartedAt(Date.now());
@@ -113,8 +101,8 @@ function ResultsContent() {
     : undefined;
 
   return (
-    <div className="min-h-[100dvh] bg-secondary">
-      <header className="fixed top-0 left-0 right-0 z-50 px-4 pt-4">
+    <div className="flex h-dvh flex-col overflow-hidden bg-secondary">
+      <header className="z-50 shrink-0 px-4 pt-4">
         <div className="max-w-5xl mx-auto">
           <div className="bg-primary/90 backdrop-blur-lg border border-primary rounded-full surface-nav px-5 sm:px-6">
             <div className="flex justify-between items-center py-2">
@@ -148,7 +136,7 @@ function ResultsContent() {
         </div>
       </header>
 
-      <main className="max-w-3xl mx-auto px-4 pt-28 md:pt-32 pb-6">
+      <main className="flex min-h-0 w-full flex-1 flex-col">
         <h1 className="sr-only">Your AI-native plan</h1>
         <ChatActionsProvider value={chatActions}>
           <ChatShell
@@ -159,37 +147,18 @@ function ResultsContent() {
             userCaption={userCaption}
             onRetry={handleRetry}
           />
-          <ChatComposer
-            isBusy={isBusy}
-            isReady={recommendations.length > 0}
-            turnsLeft={turnsLeft}
-            onStop={stop}
-          />
+          <div className="mx-auto w-full max-w-3xl px-6 sm:px-8">
+            <ChatComposer
+              isBusy={isBusy}
+              isReady={recommendations.length > 0}
+              turnsLeft={turnsLeft}
+              onStop={stop}
+            />
+          </div>
         </ChatActionsProvider>
       </main>
 
-      <Footer />
-
       <FloatingConnectButton onConnectClick={() => setShowConsultationModal(true)} />
-
-      <AnimatePresence>
-        {showScrollTop && (
-          <motion.button
-            type="button"
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.2, ease: easeOut }}
-            onClick={() =>
-              window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })
-            }
-            className="fixed bottom-28 right-4 lg:bottom-6 lg:right-6 w-11 h-11 sm:w-12 sm:h-12 bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 rounded-full shadow-md z-40 flex items-center justify-center border border-primary cursor-pointer active:scale-[0.97] transition-transform duration-160"
-            aria-label="Scroll to top"
-          >
-            <ChevronUp className="w-4 h-4 sm:w-5 sm:h-5" />
-          </motion.button>
-        )}
-      </AnimatePresence>
 
       <ConsultationModal
         isOpen={showConsultationModal}

@@ -78,8 +78,7 @@ export default function Footer() {
                 </span>
               </button>
               <p className="text-secondary text-[0.9rem] leading-relaxed max-w-xs mb-6">
-                Free, personalized AI recommendations that help small businesses
-                <span className="font-accent italic text-primary"> work smarter</span> — no signup, no credit card, just results.
+                Free, personalized AI recommendations that help small businesses work smarter. No signup, no credit card.
               </p>
               {/* Social icons */}
               <div className="flex items-center gap-3">

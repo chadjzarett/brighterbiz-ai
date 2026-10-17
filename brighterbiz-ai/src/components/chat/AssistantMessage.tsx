@@ -34,7 +34,7 @@ export function AssistantMessage({ parts, isActive, startedAt, children }: Assis
       >
         <Lightbulb className="w-4 h-4 text-white dark:text-zinc-950" />
       </div>
-      <div className="flex-1 min-w-0 pt-1" aria-live="polite" aria-busy={isActive}>
+      <div className="flex-1 min-w-0 pt-1">
         {!hasThinkPart && !hasAnswer && isActive && (
           <ThinkingBlock steps={[]} isActive startedAt={startedAt} />
         )}

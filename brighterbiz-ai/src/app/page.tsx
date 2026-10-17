@@ -1,12 +1,12 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import {
   Check, Camera, Utensils, Lightbulb, Users, ArrowRight, Menu, X,
-  Brain, Fingerprint, Zap, MessageCircle, Wrench, Star
+  Brain, Fingerprint, Zap, MessageCircle, Wrench, Star, Shuffle
 } from 'lucide-react';
 import { EnhancedForm } from '@/components/EnhancedForm';
 import { SectionWrapper } from '@/components/SmoothNavigation';
@@ -19,27 +19,12 @@ import { ChatHandoff } from '@/components/chat/ChatHandoff';
 const easeOut = [0.23, 1, 0.32, 1] as const;
 
 export default function Home() {
-  const [placeholderText, setPlaceholderText] = useState(
-    'I run a small bakery in downtown Portland'
-  );
-  const [currentSuggestionIndex, setCurrentSuggestionIndex] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
   const [showConsultationModal, setShowConsultationModal] = useState(false);
   const [handoffText, setHandoffText] = useState<string | null>(null);
   const router = useRouter();
   const reduceMotion = useReducedMotion();
-
-  const businessSuggestions = useMemo(() => [
-    'I run a small bakery in downtown Portland',
-    'I own a coffee shop downtown',
-    'I have a fitness studio',
-    'I operate a dental practice',
-    'I run an online boutique',
-    'I own a restaurant',
-    'I have a photography business',
-    'I run a consulting firm'
-  ], []);
 
   const navigationItems = [
     { id: 'hero', label: 'Home', icon: <Star className="w-5 h-5" /> },
@@ -48,25 +33,6 @@ export default function Home() {
     { id: 'examples', label: 'Examples', icon: <Users className="w-5 h-5" /> },
     { id: 'faq', label: 'FAQ', icon: <Brain className="w-5 h-5" /> }
   ];
-
-  // Calm placeholder rotation — pause long between cycles, no char-by-char when reduced motion
-  useEffect(() => {
-    if (reduceMotion) {
-      setPlaceholderText(businessSuggestions[0]);
-      return;
-    }
-
-    const hold = setTimeout(() => {
-      setCurrentSuggestionIndex((prev) => (prev + 1) % businessSuggestions.length);
-    }, 5000);
-
-    return () => clearTimeout(hold);
-  }, [currentSuggestionIndex, businessSuggestions, reduceMotion]);
-
-  useEffect(() => {
-    if (reduceMotion) return;
-    setPlaceholderText(businessSuggestions[currentSuggestionIndex]);
-  }, [currentSuggestionIndex, businessSuggestions, reduceMotion]);
 
   const handleMobileNavClick = (sectionId: string) => {
     setMobileMenuOpen(false);
@@ -232,20 +198,20 @@ export default function Home() {
               }}
             >
               <motion.p variants={fadeUp} className="text-xs tracking-[0.18em] text-accent uppercase mb-4 font-semibold">
-                Free AI-native plan for small businesses
+                Free for small businesses
               </motion.p>
               <motion.h1
                 variants={fadeUp}
                 className="text-4xl sm:text-5xl lg:text-[3.25rem] font-extrabold text-primary leading-[1.05] tracking-[-0.035em] font-hero mb-5"
               >
-                AI tools that could save your business{' '}
-                <span className="font-accent italic text-accent font-normal">thousands</span>
+                Find the AI tools that fit{' '}
+                <span className="lg:block">your business</span>
               </motion.h1>
-              <motion.p variants={fadeUp} className="text-base md:text-lg text-secondary leading-relaxed max-w-[36ch] mb-6">
-                Describe what you do in one sentence. Get specific tools, costs, and setup steps — no account required.
+              <motion.p variants={fadeUp} className="text-base md:text-lg text-secondary leading-relaxed max-w-[38ch] mb-6">
+                Describe what you do. You get four specific tools, with cost, setup time, and what to try first. No account.
               </motion.p>
               <motion.div variants={fadeUp} className="flex flex-wrap gap-x-5 gap-y-2">
-                {['No signup', 'No credit card', 'Results in seconds'].map((text) => (
+                {['No signup', 'No credit card', 'Ready in a few seconds'].map((text) => (
                   <div key={text} className="flex items-center gap-2 text-secondary">
                     <Check className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
                     <span className="text-sm font-medium">{text}</span>
@@ -263,15 +229,10 @@ export default function Home() {
               transition={{ duration: 0.4, delay: reduceMotion ? 0 : 0.1, ease: easeOut }}
             >
               <div className="hero-form-wrapper relative">
-                <div className="relative rounded-2xl p-5 md:p-7 surface-card hero-form-card">
-                  <EnhancedForm
-                    onSubmit={handleGetRecommendations}
-                    placeholder={placeholderText}
-                  />
-                </div>
-                <p className="mt-4 text-center lg:text-left text-sm text-tertiary">
-                  Owners in retail, hospitality, and services use this to find tools that fit their budget — not generic AI advice.
-                </p>
+                <EnhancedForm
+                  onSubmit={handleGetRecommendations}
+                  placeholder="I run a small bakery in downtown Portland"
+                />
               </div>
             </motion.div>
           </div>
@@ -287,7 +248,7 @@ export default function Home() {
               From one sentence to a clear plan
             </h2>
             <p className="text-secondary leading-relaxed">
-              No signup, no learning curve. Tell us what you do — we return tools you can act on.
+              One sentence starts it. The useful part is the questions after.
             </p>
           </div>
 
@@ -296,19 +257,19 @@ export default function Home() {
               {
                 n: '01',
                 title: 'Describe your business',
-                description: 'Plain English is enough. Industry, size, and what eats your time — one sentence works.',
+                description: 'Plain English. What you do, and what eats your time.',
                 align: 'left' as const,
               },
               {
                 n: '02',
-                title: 'We match real tools',
-                description: 'Recommendations are filtered for cost, setup time, and difficulty so you are not buried in options.',
+                title: 'See it think, then four tools',
+                description: 'A short thinking note, then four recommendations with cost, setup time, and difficulty.',
                 align: 'right' as const,
               },
               {
                 n: '03',
-                title: 'Leave with an AI-native plan',
-                description: 'Prioritized recommendations with estimated cost and time — not vague “use AI” advice.',
+                title: 'Ask until you know what to try first',
+                description: 'Tell me more, how to set it up, swap a card, or type your own question.',
                 align: 'left' as const,
               },
             ].map((step) => (
@@ -342,7 +303,7 @@ export default function Home() {
               Advice you can actually act on
             </h2>
             <p className="text-secondary leading-relaxed">
-              Built for owners who don&apos;t have time to research AI — specific, fast, and written in plain English.
+              Built for owners who don&apos;t have time to research AI. Ask about the tools, then decide what to try first.
             </p>
           </div>
 
@@ -352,10 +313,10 @@ export default function Home() {
                 <Fingerprint className="w-5 h-5 text-accent" />
               </div>
               <h3 className="text-xl font-semibold text-primary mb-3 font-display tracking-[-0.01em]">
-                Personalized, not generic
+                Written for your business
               </h3>
               <p className="text-secondary leading-relaxed max-w-[44ch]">
-                A bakery gets different advice than a law firm. Recommendations follow your industry, size, and goals.
+                A bakery and a dental practice do not get the same four tools.
               </p>
             </div>
 
@@ -363,9 +324,9 @@ export default function Home() {
               <div className="w-10 h-10 rounded-xl bg-white/10 dark:bg-zinc-950/10 flex items-center justify-center mb-5">
                 <Zap className="w-5 h-5" />
               </div>
-              <p className="text-4xl font-extrabold font-display leading-none mb-2 tracking-tight">Seconds</p>
+              <p className="text-4xl font-extrabold font-display leading-none mb-2 tracking-tight">Ask</p>
               <p className="text-sm opacity-70 leading-relaxed">
-                From description to a prioritized list of tools — without creating an account.
+                Cost, setup, or a swap — in the same chat. No account.
               </p>
             </div>
 
@@ -374,10 +335,10 @@ export default function Home() {
                 <MessageCircle className="w-5 h-5 text-accent" />
               </div>
               <h3 className="text-xl font-semibold text-primary mb-3 font-display tracking-[-0.01em]">
-                Zero jargon
+                Swap what does not fit
               </h3>
               <p className="text-secondary leading-relaxed max-w-[40ch]">
-                Plain English only. If you can read an email, you can follow the plan.
+                Each card can be replaced. The rest of the plan stays.
               </p>
             </div>
 
@@ -386,10 +347,10 @@ export default function Home() {
                 <Wrench className="w-5 h-5 text-accent" />
               </div>
               <h3 className="text-xl font-semibold text-primary mb-3 font-display tracking-[-0.01em]">
-                Real tools, real steps
+                Named tools and real ranges
               </h3>
               <p className="text-secondary leading-relaxed max-w-[44ch]">
-                Named tools, estimated costs, setup time, and difficulty — not “improve efficiency with AI.”
+                Tools, monthly cost, and setup time. Setup questions get a short step list in the reply.
               </p>
             </div>
           </div>
@@ -421,7 +382,7 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="space-y-2.5 mb-7 divide-y divide-primary">
+              <div className="space-y-2.5 mb-5 divide-y divide-primary">
                 {[
                   { tool: 'Inventory Forecasting', tag: 'Analytics', impact: '~$2.4k/mo waste cut', setup: '2 hrs' },
                   { tool: 'Social Caption Generator', tag: 'Marketing', impact: 'More posts, less time', setup: '15 min' },
@@ -439,6 +400,37 @@ export default function Home() {
                   </div>
                 ))}
               </div>
+
+              <motion.div
+                className="flex flex-wrap items-center gap-2 mb-5"
+                aria-hidden="true"
+                initial={reduceMotion ? false : { opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={{ once: true, margin: '-40px' }}
+              >
+                {['Tell me more', 'How do I set it up?', 'Swap'].map((label, index) => (
+                  <motion.span
+                    key={label}
+                    initial={reduceMotion ? false : { opacity: 0, y: 4 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-40px' }}
+                    transition={{
+                      duration: reduceMotion ? 0 : 0.24,
+                      ease: easeOut,
+                      delay: reduceMotion ? 0 : index * 0.04,
+                    }}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-tertiary text-secondary ${
+                      label === 'Swap' ? 'ml-auto' : ''
+                    }`}
+                  >
+                    {label === 'Swap' && <Shuffle className="w-3.5 h-3.5" />}
+                    {label}
+                  </motion.span>
+                ))}
+              </motion.div>
+              <p className="text-sm text-secondary mb-5">
+                In your plan, these sit in a chat. Ask about any of them.
+              </p>
 
               <p className="text-sm text-secondary pt-5 border-t border-primary">
                 Modeled annual impact in this sample: <span className="font-semibold text-primary">~$41k</span>
@@ -494,10 +486,10 @@ export default function Home() {
 
           <div className="mt-12 md:mt-14 flex flex-col sm:flex-row sm:items-center gap-4">
             <p className="text-secondary text-sm md:text-base flex-1">
-              Every business gets a unique AI-native plan — these are illustrations of the format.
+              These are sample plans. Yours is a conversation about your business.
             </p>
             <Button onClick={scrollToInputField} variant="primary" size="lg" className="rounded-xl group/cta shrink-0">
-              Get Your Free AI-Native Plan
+              See my plan
               <ArrowRight className="w-4 h-4 ml-1 group-hover/cta:translate-x-0.5 transition-transform duration-160" />
             </Button>
           </div>
@@ -513,40 +505,44 @@ export default function Home() {
               Frequently asked questions
             </h2>
             <p className="text-secondary leading-relaxed">
-              Straight answers about how BrighterBiz works.
+              What happens after you describe your business.
             </p>
           </div>
 
           <Accordion>
             {[
               {
-                question: "How does BrighterBiz.ai work?",
-                answer: "Describe your business in plain English. We analyze your needs and return personalized recommendations with difficulty, cost, and setup time — focused on tools you can start using without a technical team."
+                question: 'How does BrighterBiz.ai work?',
+                answer: 'Describe your business. You see a short thinking note, then four recommendations, usually within a few seconds. You can keep asking in that chat.',
               },
               {
-                question: "Is this really free?",
-                answer: "Yes. No credit card, no hidden fees, no account required."
+                question: 'Can I ask follow-up questions?',
+                answer: 'Yes. Use Tell me more, How do I set it up, Swap, the suggested questions, or type your own. About 10 questions per session, then the chat points you to a free consult or a new search.',
               },
               {
-                question: "What kind of recommendations will I get?",
-                answer: "Suggestions tailored to your business — automation, customer service, marketing, operations, and more. Each includes implementation difficulty, estimated cost, and setup time."
+                question: 'What if a recommendation is not a fit?',
+                answer: 'Swap replaces that one card. The others stay.',
               },
               {
-                question: "Do I need technical skills?",
-                answer: "No. We prioritize tools you can set up with minimal technical knowledge, with clear guidance included."
+                question: 'What will the recommendations include?',
+                answer: 'A use case, named tools, difficulty, a monthly cost range, and setup time. Written for that business.',
               },
               {
-                question: "Is my business information kept private?",
-                answer: "We don't store your business description permanently and never sell your information. Data is used to generate recommendations and processed securely."
+                question: 'Do I need technical skills?',
+                answer: 'No. Setup answers are numbered steps in plain English.',
               },
               {
-                question: "How fast do I get results?",
-                answer: "Usually within seconds after you submit. You go straight to your plan — no account wall."
+                question: 'Is this really free?',
+                answer: 'Yes. No card, no account. A consult is optional.',
               },
               {
-                question: "Can I get help implementing the recommendations?",
-                answer: null
-              }
+                question: 'Is my business information kept private?',
+                answer: 'Your description is used to generate that session. It is not stored as an account and is not sold.',
+              },
+              {
+                question: 'Can someone help me implement this?',
+                answer: null,
+              },
             ].map((faq, index) => (
               <AccordionItem key={faq.question}>
                 <AccordionTrigger
@@ -558,7 +554,7 @@ export default function Home() {
                 <AccordionContent isOpen={openFaqIndex === index}>
                   {faq.answer ?? (
                     <>
-                      Yes. Free consultation sessions are available to discuss tools, budget fit, and an implementation plan.
+                      Yes. A free consult is available to talk through the tools, budget, and what to set up first. The same offer appears inside the chat.
                       <button
                         type="button"
                         onClick={() => setShowConsultationModal(true)}
@@ -602,11 +598,10 @@ export default function Home() {
             <div className="md:col-span-7">
               <p className="text-xs tracking-[0.18em] text-accent uppercase mb-4 font-semibold">Get started</p>
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white dark:text-zinc-950 mb-4 leading-[1.08] tracking-[-0.03em] font-hero">
-                Your AI-native plan is{' '}
-                <span className="font-accent italic font-normal text-accent">one sentence</span> away
+                One sentence starts the plan.
               </h2>
               <p className="text-base text-zinc-400 dark:text-zinc-500 max-w-md leading-relaxed">
-                Describe your business, get a prioritized list of tools, and decide what to try first.
+                Describe the business. Ask about cost, setup, or what to try first.
               </p>
             </div>
             <div className="md:col-span-5 md:flex md:justify-end">
@@ -614,7 +609,7 @@ export default function Home() {
                 onClick={scrollToInputField}
                 className="px-8 py-3.5 text-base text-zinc-950 dark:text-white font-semibold rounded-xl bg-white dark:bg-zinc-950 border border-white/15 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 min-h-[48px] group/cta"
               >
-                Try For Free
+                See my plan
                 <ArrowRight className="w-4 h-4 ml-2 group-hover/cta:translate-x-0.5 transition-transform duration-160" />
               </Button>
             </div>

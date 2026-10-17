@@ -1,8 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { Textarea } from '@/components/ui/textarea';
-import { AlertCircle, ArrowRight, Loader2 } from 'lucide-react';
+import { AlertCircle, ArrowUp, Loader2 } from 'lucide-react';
 import { useFormValidation } from '@/lib/hooks';
 
 interface EnhancedFormProps {
@@ -13,6 +12,7 @@ interface EnhancedFormProps {
 
 const MIN_LENGTH = 10;
 const MAX_LENGTH = 500;
+const MAX_TEXTAREA_HEIGHT = 160;
 
 export const EnhancedForm = ({
   onSubmit,
@@ -94,8 +94,15 @@ export const EnhancedForm = ({
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && isValid && !isSubmitting) {
+  const resize = () => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    textarea.style.height = 'auto';
+    textarea.style.height = `${Math.min(textarea.scrollHeight, MAX_TEXTAREA_HEIGHT)}px`;
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && isValid && !isSubmitting) {
       e.preventDefault();
       handleSubmit();
     }
@@ -107,20 +114,28 @@ export const EnhancedForm = ({
 
   return (
     <div ref={formRef} className={`w-full max-w-3xl mx-auto ${className}`}>
-      <div className="space-y-3">
-        <label
-          htmlFor="business-input"
-          className="block text-sm font-medium text-secondary"
-        >
+      <div className="space-y-2">
+        <label htmlFor="business-input" className="sr-only">
           Describe your business
         </label>
 
-        <div className="relative">
-          <Textarea
+        <div
+          className={`
+            hero-form-card surface-card rounded-[28px] overflow-hidden
+            flex items-end gap-2
+            pl-4 pr-2 py-2
+            transition-[border-color,box-shadow] duration-200
+            ${errors.business ? 'border-red-500' : ''}
+          `}
+        >
+          <textarea
             ref={textareaRef}
             id="business-input"
             value={inputValue}
-            onChange={handleInputChange}
+            onChange={(e) => {
+              handleInputChange(e);
+              resize();
+            }}
             onKeyDown={handleKeyDown}
             onFocus={() => {
               setIsFocused(true);
@@ -131,85 +146,73 @@ export const EnhancedForm = ({
               if (isMobile) setTimeout(() => setIsKeyboardOpen(false), 100);
             }}
             placeholder={placeholder}
-            rows={3}
+            rows={1}
             disabled={isSubmitting}
             aria-invalid={!!errors.business}
             aria-describedby={errors.business ? "business-error" : "business-hint"}
-            className={`
-              w-full px-4 py-3.5
-              bg-tertiary text-primary
-              border border-primary
-              rounded-xl
-              resize-none
-              transition-[border-color,box-shadow] duration-200
+            className="
+              flex-1 resize-none bg-transparent
+              min-h-[44px] max-h-40 rounded-[20px]
+              border-0 shadow-none outline-none
+              py-2.5 text-[15px] leading-6 text-primary
               placeholder:text-tertiary
-              focus:outline-none
-              focus:border-accent
-              focus:ring-4 focus:ring-accent/10
+              focus:border-0 focus:shadow-none focus:outline-none
+              focus-visible:border-0 focus-visible:shadow-none focus-visible:outline-none
               disabled:opacity-50 disabled:cursor-not-allowed
-              text-base
-              ${errors.business ? 'border-red-500 focus:border-red-500 focus:ring-red-500/10' : ''}
-            `}
+            "
           />
+
+          <button
+            type="button"
+            onClick={handleSubmit}
+            disabled={!isValid || isSubmitting}
+            className="
+              mb-0.5 w-9 h-9 rounded-full shrink-0
+              bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950
+              flex items-center justify-center
+              cursor-pointer
+              transition-[transform,opacity] duration-160
+              active:scale-[0.95]
+              disabled:opacity-25 disabled:cursor-not-allowed disabled:active:scale-100
+            "
+            title="See my plan"
+            aria-label={isSubmitting ? 'Opening your plan' : 'See my plan'}
+          >
+            {isSubmitting ? (
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <ArrowUp className="w-4 h-4" aria-hidden="true" />
+            )}
+          </button>
         </div>
 
-        <button
-          type="button"
-          onClick={handleSubmit}
-          disabled={!isValid || isSubmitting}
-          className={`
-            w-full mt-3 py-3 px-6 rounded-xl
-            text-sm font-semibold
-            flex items-center justify-center gap-2
-            transition-[transform,opacity,background-color,color] duration-160
-            ease-[cubic-bezier(0.23,1,0.32,1)]
-            active:scale-[0.97]
-            disabled:opacity-30 disabled:cursor-not-allowed disabled:active:scale-100
-            ${isValid && !isSubmitting
-              ? 'bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 hover:opacity-90 cursor-pointer'
-              : 'bg-tertiary text-secondary cursor-not-allowed'
-            }
-          `}
-          title="Get Recommendations (Ctrl+Enter)"
-        >
-          {isSubmitting ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-              Starting analysis...
-            </>
-          ) : (
-            <>
-              Get Recommendations
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </>
-          )}
-        </button>
-
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-3 px-2 min-h-5">
           {!errors.business ? (
-            <p id="business-hint" className="text-sm text-secondary">
-              Be as specific as possible for better recommendations
+            <p id="business-hint" className="text-xs text-tertiary">
+              Describe your business in one or two sentences.  The press enter to continue.
             </p>
           ) : (
             <p
               id="business-error"
               role="alert"
-              className="text-sm text-red-600 dark:text-red-400 flex items-center gap-1.5"
+              className="text-xs text-red-600 dark:text-red-400 flex items-center gap-1.5"
             >
-              <AlertCircle className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+              <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
               {errors.business}
             </p>
           )}
-          <div
-            className={`
-              text-xs font-medium tabular-nums shrink-0
-              ${isAtLimit ? 'text-red-600' : isNearLimit ? 'text-amber-600' : 'text-tertiary'}
-            `}
-            aria-live="polite"
-            aria-atomic="true"
-          >
-            {characterCount}/{MAX_LENGTH}
-          </div>
+          {characterCount > 0 && (
+            <div
+              className={`
+                text-xs font-medium tabular-nums shrink-0
+                ${isAtLimit ? 'text-red-600' : isNearLimit ? 'text-amber-600' : 'text-tertiary'}
+              `}
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              {characterCount}/{MAX_LENGTH}
+            </div>
+          )}
         </div>
       </div>
 

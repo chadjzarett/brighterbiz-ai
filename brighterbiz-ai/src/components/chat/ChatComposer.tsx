@@ -66,12 +66,12 @@ export function ChatComposer({ isBusy, isReady, turnsLeft, onStop }: ChatCompose
   };
 
   return (
-    <div className="sticky bottom-0 z-30 pt-6 pb-4 sm:pb-6 bg-gradient-to-t from-[rgb(var(--color-bg-secondary))] from-70% to-transparent">
+    <div className="shrink-0 z-30 pt-3 pb-4 sm:pb-6 bg-gradient-to-t from-[rgb(var(--color-bg-secondary))] from-55% to-transparent">
       {turnsLeft <= 0 ? (
         <TurnLimitNotice />
       ) : (
         <form onSubmit={handleSubmit}>
-          <div className="surface-card rounded-2xl flex items-end gap-2 p-2 pl-4 focus-within:border-[rgb(var(--color-border-secondary))] transition-colors duration-160">
+          <div className="chat-composer surface-card rounded-2xl flex items-end gap-2 p-2 pl-4 transition-[border-color,box-shadow] duration-160">
             <label htmlFor="chat-composer" className="sr-only">
               Ask a follow-up question
             </label>

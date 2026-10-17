@@ -1,9 +1,17 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import type { ChatStatus } from 'ai';
 import { RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  MessageScroller,
+  MessageScrollerButton,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerProvider,
+  MessageScrollerViewport,
+} from '@/components/ui/message-scroller';
 import type { ChatUIMessage } from '@/lib/chat-tools';
 import { getMessageText } from '@/lib/chat-limits';
 import { useChatActions } from './ChatActionsContext';
@@ -11,9 +19,6 @@ import { UserMessage } from './UserMessage';
 import { AssistantMessage } from './AssistantMessage';
 import { ConsultationCard } from './ConsultationCard';
 import { SuggestionChips, SUGGESTIONS } from './SuggestionChips';
-
-/** Height of the sticky composer, so auto-scroll lands content above it. */
-const COMPOSER_CLEARANCE_PX = 112;
 
 const FALLBACK_ERROR = 'We could not generate recommendations. Check your connection and try again.';
 
@@ -64,7 +69,7 @@ interface ChatShellProps {
 }
 
 export function ChatShell({ messages, status, error, startedAt, userCaption, onRetry }: ChatShellProps) {
-  const endRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
   const { canSend } = useChatActions();
   const isBusy = status === 'submitted' || status === 'streaming';
   const lastMessage = messages.at(-1);
@@ -85,70 +90,69 @@ export function ChatShell({ messages, status, error, startedAt, userCaption, onR
       ? SUGGESTIONS.filter((suggestion) => !askedTexts.has(suggestion))
       : [];
 
-  const previousMessageCount = useRef(messages.length);
-
-  useEffect(() => {
-    const end = endRef.current;
-    if (!end) return;
-    const userJustSent =
-      messages.length > previousMessageCount.current && messages.at(-1)?.role === 'user';
-    previousMessageCount.current = messages.length;
-
-    if (userJustSent && messages.length > 1) {
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      end.scrollIntoView({ block: 'end', behavior: reduceMotion ? 'auto' : 'smooth' });
-      return;
-    }
-    const distanceBelowViewport =
-      end.getBoundingClientRect().bottom + COMPOSER_CLEARANCE_PX - window.innerHeight;
-    if (distanceBelowViewport > 0 && distanceBelowViewport < 320) {
-      end.scrollIntoView({ block: 'end' });
-    }
-  }, [messages, status]);
-
   return (
-    <div className="space-y-8">
-      {messages.map((message, index) => {
-        if (message.role === 'user') {
-          return (
-            <UserMessage
-              key={message.id}
-              text={getMessageText(message)}
-              caption={index === 0 ? userCaption : undefined}
-              animateIn={index > 0}
-            />
-          );
-        }
-
-        const isLast = index === messages.length - 1;
-        return (
-          <AssistantMessage
-            key={message.id}
-            parts={message.parts}
-            isActive={isLast && isBusy}
-            startedAt={isLast ? startedAt : undefined}
+    <MessageScrollerProvider autoScroll>
+      <MessageScroller className="h-auto w-full min-h-0 flex-1">
+        <MessageScrollerViewport>
+          <MessageScrollerContent
+            aria-busy={isBusy}
+            className="mx-auto w-full max-w-3xl px-6 py-6 sm:px-8"
           >
-            {message.id === firstPlanMessageId && <ConsultationCard />}
-            {isLast && <SuggestionChips suggestions={suggestions} />}
-            {isLast && showEmptyState && !error && (
-              <RetryNotice
-                text="I couldn't put together recommendations for that description. Try again, or start a new search with more detail about your industry and challenges."
-                onRetry={onRetry}
-              />
+            {messages.map((message, index) => {
+              if (message.role === 'user') {
+                return (
+                  <MessageScrollerItem
+                    key={message.id}
+                    messageId={message.id}
+                    scrollAnchor
+                  >
+                    <UserMessage
+                      text={getMessageText(message)}
+                      caption={index === 0 ? userCaption : undefined}
+                      animateIn={index > 0}
+                    />
+                  </MessageScrollerItem>
+                );
+              }
+
+              const isLast = index === messages.length - 1;
+              return (
+                <MessageScrollerItem key={message.id} messageId={message.id}>
+                  <AssistantMessage
+                    parts={message.parts}
+                    isActive={isLast && isBusy}
+                    startedAt={isLast ? startedAt : undefined}
+                  >
+                    {message.id === firstPlanMessageId && <ConsultationCard />}
+                    {isLast && <SuggestionChips suggestions={suggestions} />}
+                    {isLast && showEmptyState && !error && (
+                      <RetryNotice
+                        text="I couldn't put together recommendations for that description. Try again, or start a new search with more detail about your industry and challenges."
+                        onRetry={onRetry}
+                      />
+                    )}
+                  </AssistantMessage>
+                </MessageScrollerItem>
+              );
+            })}
+
+            {awaitingFirstPart && (
+              <MessageScrollerItem messageId="pending-assistant">
+                <AssistantMessage parts={[]} isActive startedAt={startedAt} />
+              </MessageScrollerItem>
             )}
-          </AssistantMessage>
-        );
-      })}
 
-      {awaitingFirstPart && <AssistantMessage parts={[]} isActive startedAt={startedAt} />}
-
-      {error && (
-        <AssistantMessage parts={[]} isActive={false}>
-          <RetryNotice text={getErrorText(error)} onRetry={onRetry} />
-        </AssistantMessage>
-      )}
-
-      <div ref={endRef} style={{ scrollMarginBottom: COMPOSER_CLEARANCE_PX }} />
-    </div>
+            {error && (
+              <MessageScrollerItem messageId="error">
+                <AssistantMessage parts={[]} isActive={false}>
+                  <RetryNotice text={getErrorText(error)} onRetry={onRetry} />
+                </AssistantMessage>
+              </MessageScrollerItem>
+            )}
+          </MessageScrollerContent>
+        </MessageScrollerViewport>
+        <MessageScrollerButton behavior={reduceMotion ? 'auto' : 'smooth'} />
+      </MessageScroller>
+    </MessageScrollerProvider>
   );
 }

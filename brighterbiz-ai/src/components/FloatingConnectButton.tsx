@@ -17,23 +17,16 @@ export default function FloatingConnectButton({ onConnectClick }: FloatingConnec
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
+    const scroller = document.querySelector<HTMLElement>('[data-slot="message-scroller-viewport"]');
     const handleScroll = () => {
-      const scrolled = window.scrollY > 400;
-      const connectSection = document.querySelector('[data-connect-section]');
-      let isMainSectionVisible = false;
-
-      if (connectSection) {
-        const rect = connectSection.getBoundingClientRect();
-        const windowHeight = window.innerHeight;
-        isMainSectionVisible = rect.top < windowHeight && rect.bottom > 0;
-      }
-
-      setIsVisible(scrolled && !isMainSectionVisible);
+      const scrolled = scroller ? scroller.scrollTop > 400 : window.scrollY > 400;
+      setIsVisible(scrolled);
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    const target: HTMLElement | Window = scroller ?? window;
+    target.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => target.removeEventListener('scroll', handleScroll);
   }, []);
 
   const handleClick = () => {

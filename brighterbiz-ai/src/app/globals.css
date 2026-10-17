@@ -296,6 +296,25 @@ select:focus-visible {
   box-shadow: 0 0 0 3px rgb(var(--color-accent) / 0.12);
 }
 
+/* Composer textareas are borderless. Keep the focus ring on the rounded bar. */
+#chat-composer:focus-visible,
+#business-input,
+#business-input:focus,
+#business-input:focus-visible {
+  border: 0;
+  border-radius: 20px;
+  outline: none;
+  box-shadow: none;
+}
+
+.chat-composer:focus-within {
+  border-color: rgb(var(--color-border-focus));
+  box-shadow:
+    var(--highlight-hairline),
+    var(--elevate-card),
+    0 0 0 3px rgb(var(--color-accent) / 0.12);
+}
+
 /* ============================================ */
 /* REDUCED MOTION SUPPORT                       */
 /* ============================================ */
@@ -485,6 +504,26 @@ input[type="number"] {
     var(--highlight-hairline),
     var(--elevate-card),
     0 0 0 1px rgb(var(--color-accent) / 0.1);
+}
+
+@property --border-beam-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@utility animate-border-beam {
+  animation-name: border-beam;
+  animation-duration: var(--border-beam-duration, 5s);
+  animation-delay: var(--border-beam-delay, 0s);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes border-beam {
+  to {
+    --border-beam-angle: 360deg;
+  }
 }
 
 @keyframes shimmer {

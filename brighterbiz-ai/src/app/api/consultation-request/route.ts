@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { ConvexHttpClient } from 'convex/browser';
 import { z } from 'zod';
+import { api } from '../../../../convex/_generated/api';
 
-// Validation schema for the consultation request payload
 const consultationRequestSchema = z.object({
   contactInfo: z.object({
     firstName: z.string().min(1, 'First name is required'),
@@ -13,100 +14,100 @@ const consultationRequestSchema = z.object({
   businessInfo: z.object({
     businessName: z.string().optional(),
     website: z.string().url().optional().or(z.literal('')),
-    businessDescription: z.string().min(1, 'Business description is required'),
+    businessDescription: z.string().optional(),
     companySize: z.string().optional(),
     industry: z.string().optional(),
   }),
   projectDetails: z.object({
-    selectedRecommendations: z.array(z.string()).min(1, 'At least one recommendation must be selected'),
+    selectedRecommendations: z.array(z.string()),
     timeline: z.string().optional(),
     budget: z.string().optional(),
     biggestChallenge: z.string().optional(),
   }),
   metadata: z.object({
-    source: z.string(),
+    source: z.enum(['home-page', 'results-page']),
     timestamp: z.string(),
     sessionId: z.string(),
-    originalRecommendations: z.array(z.any()),
+    originalRecommendations: z.array(z.any()).optional(),
   }),
 });
 
+function emptyToUndefined(value: string | undefined) {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : undefined;
+}
+
 export async function POST(request: NextRequest) {
   try {
-    // Parse the request body
     const body = await request.json();
-    console.log('Received consultation request:', body);
-
-    // Validate the payload
     const validationResult = consultationRequestSchema.safeParse(body);
-    
+
     if (!validationResult.success) {
-      console.error('Validation error:', validationResult.error);
       return NextResponse.json(
-        { 
-          error: 'Invalid request data', 
-          details: validationResult.error.errors 
+        {
+          error: 'Invalid request data',
+          details: validationResult.error.errors,
         },
         { status: 400 }
       );
     }
 
-    const payload = validationResult.data;
-    console.log('Validated payload:', payload);
-
-    // Call n8n webhook
-    const n8nWebhookUrl = process.env.N8N_WEBHOOK_URL;
-    if (!n8nWebhookUrl) {
-      throw new Error('N8N_WEBHOOK_URL environment variable is not set');
+    const convexUrl = process.env.NEXT_PUBLIC_CONVEX_URL;
+    if (!convexUrl) {
+      throw new Error('NEXT_PUBLIC_CONVEX_URL environment variable is not set');
     }
 
-    console.log('Calling n8n webhook with payload:', payload);
-    
-    const n8nResponse = await fetch(n8nWebhookUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(payload),
+    const payload = validationResult.data;
+    const client = new ConvexHttpClient(convexUrl);
+    const result = await client.mutation(api.consultationRequests.submit, {
+      firstName: payload.contactInfo.firstName,
+      lastName: payload.contactInfo.lastName,
+      email: payload.contactInfo.email,
+      phone: emptyToUndefined(payload.contactInfo.phone),
+      preferredContactMethod: payload.contactInfo.preferredContactMethod,
+      businessName: emptyToUndefined(payload.businessInfo.businessName),
+      website: emptyToUndefined(payload.businessInfo.website),
+      businessDescription: emptyToUndefined(payload.businessInfo.businessDescription),
+      companySize: emptyToUndefined(payload.businessInfo.companySize),
+      industry: emptyToUndefined(payload.businessInfo.industry),
+      selectedRecommendations: payload.projectDetails.selectedRecommendations,
+      timeline: emptyToUndefined(payload.projectDetails.timeline),
+      budget: emptyToUndefined(payload.projectDetails.budget),
+      biggestChallenge: emptyToUndefined(payload.projectDetails.biggestChallenge),
+      source: payload.metadata.source,
+      sessionId: payload.metadata.sessionId,
+      submittedAt: payload.metadata.timestamp,
+      ...(payload.metadata.originalRecommendations
+        ? { originalRecommendations: payload.metadata.originalRecommendations }
+        : {}),
     });
 
-    if (!n8nResponse.ok) {
-      throw new Error(`n8n webhook failed: ${n8nResponse.status} ${n8nResponse.statusText}`);
-    }
-
-    const n8nResult = await n8nResponse.json();
-    console.log('n8n webhook response:', n8nResult);
-
-    // Return success response
     return NextResponse.json({
       success: true,
       message: 'Consultation request submitted successfully',
       data: {
-        submissionId: payload.metadata.sessionId,
+        submissionId: result.id,
         timestamp: payload.metadata.timestamp,
         email: payload.contactInfo.email,
         selectedRecommendations: payload.projectDetails.selectedRecommendations,
-      }
+      },
     });
-
   } catch (error) {
     console.error('Error processing consultation request:', error);
-    
-    // Return error response
+
     return NextResponse.json(
-      { 
-        error: 'Internal server error', 
-        message: 'Failed to process consultation request. Please try again.' 
+      {
+        error: 'Internal server error',
+        message: 'Failed to process consultation request. Please try again.',
       },
       { status: 500 }
     );
   }
 }
 
-// Handle other HTTP methods
 export async function GET() {
   return NextResponse.json(
     { error: 'Method not allowed' },
     { status: 405 }
   );
-} 
+}
