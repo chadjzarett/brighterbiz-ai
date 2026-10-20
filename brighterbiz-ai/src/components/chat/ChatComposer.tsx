@@ -25,7 +25,7 @@ function TurnLimitNotice() {
         onClick={openConsultation}
         className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 text-sm font-semibold hover:opacity-90 active:scale-[0.97] transition-[transform,opacity] duration-160 cursor-pointer shrink-0"
       >
-        Book a free consult
+        Request a free consult
         <ArrowRight className="w-4 h-4" aria-hidden="true" />
       </button>
     </div>

@@ -4,7 +4,7 @@ import { createContext, useContext } from 'react';
 
 interface ChatActions {
   sendAction: (text: string) => void;
-  openConsultation: () => void;
+  openConsultation: (title?: string) => void;
   canSend: boolean;
   replacedTitles: Set<string>;
 }

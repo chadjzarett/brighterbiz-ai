@@ -3,6 +3,7 @@
 import { Lightbulb } from 'lucide-react';
 import type { ChatUIMessage } from '@/lib/chat-tools';
 import { ThinkingBlock } from './ThinkingBlock';
+import { FindingsNote } from './FindingsNote';
 import { RecommendationCardGroup } from './RecommendationCardGroup';
 import { MessageMarkdown } from './MessageMarkdown';
 
@@ -11,8 +12,14 @@ type Part = ChatUIMessage['parts'][number];
 function isAnswerPart(part: Part) {
   return (
     (part.type === 'text' && part.text.trim().length > 0) ||
-    part.type === 'tool-presentRecommendations'
+    part.type === 'tool-presentRecommendations' ||
+    part.type === 'tool-presentFindings' ||
+    part.type === 'tool-askForDetails'
   );
+}
+
+function isPastThinking(part: Part) {
+  return isAnswerPart(part) || part.type === 'tool-researchBusiness';
 }
 
 interface AssistantMessageProps {
@@ -45,7 +52,7 @@ export function AssistantMessage({ parts, isActive, startedAt, children }: Assis
               const steps = (part.input?.steps ?? []).filter(
                 (step): step is string => Boolean(step)
               );
-              const answerStarted = parts.slice(index + 1).some(isAnswerPart);
+              const answerStarted = parts.slice(index + 1).some(isPastThinking);
               return (
                 <ThinkingBlock
                   key={part.toolCallId}
@@ -53,6 +60,41 @@ export function AssistantMessage({ parts, isActive, startedAt, children }: Assis
                   isActive={isActive && !answerStarted}
                   startedAt={startedAt}
                 />
+              );
+            }
+            case 'tool-researchBusiness': {
+              if (part.state === 'output-available' || part.state === 'output-error') return null;
+              return (
+                <p key={part.toolCallId} className="text-sm font-medium text-shimmer mb-4">
+                  Looking up the business.
+                </p>
+              );
+            }
+            case 'tool-presentFindings': {
+              const research = parts.find(
+                (item) => item.type === 'tool-researchBusiness' && item.state === 'output-available'
+              );
+              const sources = (research?.output.sources ?? []).flatMap((source) =>
+                source?.title && source.url ? [{ title: source.title, url: source.url }] : []
+              );
+              return (
+                <FindingsNote
+                  key={part.toolCallId}
+                  summary={part.input?.summary}
+                  has={part.input?.has}
+                  missing={part.input?.missing}
+                  found={sources.length > 0}
+                  sources={sources}
+                />
+              );
+            }
+            case 'tool-askForDetails': {
+              const question = part.input?.question?.trim();
+              if (!question) return null;
+              return (
+                <p key={part.toolCallId} className="text-[15px] text-primary leading-relaxed mb-4">
+                  {question}
+                </p>
               );
             }
             case 'tool-presentRecommendations':

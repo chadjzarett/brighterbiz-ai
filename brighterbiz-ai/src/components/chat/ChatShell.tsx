@@ -41,7 +41,11 @@ function hasRecommendations(message: ChatUIMessage) {
 function hasDeliveredAnswer(message: ChatUIMessage) {
   return (
     hasRecommendations(message) ||
-    message.parts.some((part) => part.type === 'text' && part.text.trim().length > 0)
+    message.parts.some(
+      (part) =>
+        (part.type === 'text' && part.text.trim().length > 0) ||
+        (part.type === 'tool-askForDetails' && part.state === 'output-available')
+    )
   );
 }
 
@@ -96,7 +100,7 @@ export function ChatShell({ messages, status, error, startedAt, userCaption, onR
         <MessageScrollerViewport>
           <MessageScrollerContent
             aria-busy={isBusy}
-            className="mx-auto w-full max-w-3xl px-6 py-6 sm:px-8"
+            className="mx-auto w-full max-w-[52rem] px-6 py-6 sm:px-8"
           >
             {messages.map((message, index) => {
               if (message.role === 'user') {

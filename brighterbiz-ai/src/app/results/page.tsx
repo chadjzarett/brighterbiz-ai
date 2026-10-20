@@ -30,6 +30,7 @@ function ResultsContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [showConsultationModal, setShowConsultationModal] = useState(false);
+  const [consultationTitle, setConsultationTitle] = useState<string>();
   const [startedAt, setStartedAt] = useState<number>();
   const hasSentInitialMessage = useRef(false);
 
@@ -80,6 +81,11 @@ function ResultsContent() {
   };
 
   const { recommendations, replacedTitles } = useMemo(() => getCurrentPlan(messages), [messages]);
+  const askedForDetails = messages.some((message) =>
+    message.parts.some(
+      (part) => part.type === 'tool-askForDetails' && part.state === 'output-available'
+    )
+  );
   const isBusy = status === 'submitted' || status === 'streaming';
   const turnsLeft = MAX_USER_TURNS - countUserTurns(messages);
   const canSend = !isBusy && turnsLeft > 0;
@@ -90,7 +96,10 @@ function ResultsContent() {
         setStartedAt(Date.now());
         sendMessage({ text });
       },
-      openConsultation: () => setShowConsultationModal(true),
+      openConsultation: (title?: string) => {
+        setConsultationTitle(title);
+        setShowConsultationModal(true);
+      },
       canSend,
       replacedTitles,
     }),
@@ -147,10 +156,10 @@ function ResultsContent() {
             userCaption={userCaption}
             onRetry={handleRetry}
           />
-          <div className="mx-auto w-full max-w-3xl px-6 sm:px-8">
+          <div className="mx-auto w-full max-w-[52rem] px-6 sm:px-8">
             <ChatComposer
               isBusy={isBusy}
-              isReady={recommendations.length > 0}
+              isReady={recommendations.length > 0 || askedForDetails}
               turnsLeft={turnsLeft}
               onStop={stop}
             />
@@ -158,13 +167,22 @@ function ResultsContent() {
         </ChatActionsProvider>
       </main>
 
-      <FloatingConnectButton onConnectClick={() => setShowConsultationModal(true)} />
+      <FloatingConnectButton
+        onConnectClick={() => {
+          setConsultationTitle(undefined);
+          setShowConsultationModal(true);
+        }}
+      />
 
       <ConsultationModal
         isOpen={showConsultationModal}
-        onClose={() => setShowConsultationModal(false)}
+        onClose={() => {
+          setShowConsultationModal(false);
+          setConsultationTitle(undefined);
+        }}
         businessDescription={businessDescription}
         recommendations={recommendations}
+        preselectedTitle={consultationTitle}
       />
     </div>
   );

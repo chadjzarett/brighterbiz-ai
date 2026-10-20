@@ -1,13 +1,14 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import {
   Check, Camera, Utensils, Lightbulb, Users, ArrowRight, Menu, X,
-  Brain, Zap, Star
+  Brain, Zap, Star, Clock, Phone, MessageCircle, CalendarCheck, Mail,
 } from 'lucide-react';
+import { getCategoryClass } from '@/lib/recommendations';
 import { EnhancedForm } from '@/components/EnhancedForm';
 import { SectionWrapper } from '@/components/SmoothNavigation';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -18,6 +19,116 @@ import { ChatHandoff } from '@/components/chat/ChatHandoff';
 import { HowItWorks } from '@/components/HowItWorks';
 
 const easeOut = [0.23, 1, 0.32, 1] as const;
+
+type ExampleIdeaData = {
+  icon: ReactNode;
+  title: string;
+  category: string;
+  hours: string;
+  impact: string;
+};
+
+const examples: Array<{
+  name: string;
+  meta: string;
+  summary: string;
+  inPlace: string;
+  missing: string;
+  ideas: ExampleIdeaData[];
+}> = [
+  {
+    name: "Nonna's Table",
+    meta: 'Chicago, IL · 8 employees',
+    summary: 'A neighborhood Italian restaurant with a public menu and weekend hours.',
+    inPlace: 'A menu, posted hours, and a Google listing.',
+    missing: 'Someone to catch the phone during service, and a way to lift the average check.',
+    ideas: [
+      {
+        icon: <Phone className="w-3.5 h-3.5" aria-hidden="true" />,
+        title: 'Service-hour phone coverage',
+        category: 'Customer Service',
+        hours: 'About 6 hrs a week',
+        impact: 'About $400 a month in orders that used to hit voicemail',
+      },
+      {
+        icon: <Utensils className="w-3.5 h-3.5" aria-hidden="true" />,
+        title: 'Check-building suggestions',
+        category: 'Sales',
+        hours: 'About 2 hrs a week',
+        impact: 'About $200 a month on a higher average check',
+      },
+    ],
+  },
+  {
+    name: 'Frame & Light Studio',
+    meta: 'Austin, TX · Solo',
+    summary: 'A portrait studio with a portfolio site and a booking page.',
+    inPlace: 'A portfolio and a way to book online.',
+    missing: 'Time to finish edits, and a reply when someone writes after hours.',
+    ideas: [
+      {
+        icon: <Camera className="w-3.5 h-3.5" aria-hidden="true" />,
+        title: 'First-pass edit help',
+        category: 'Operations',
+        hours: 'About 4 hrs a week',
+        impact: 'A few extra sessions a month from a faster turnaround',
+      },
+      {
+        icon: <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />,
+        title: 'After-hours replies',
+        category: 'Customer Service',
+        hours: 'About 3 hrs a week',
+        impact: 'About $300 a month in inquiries that used to wait until morning',
+      },
+    ],
+  },
+  {
+    name: 'North Oak Dental',
+    meta: 'Ann Arbor, MI · 6 employees',
+    summary: 'A family dental practice with a site, hours, and online booking.',
+    inPlace: 'A website, posted hours, and online booking.',
+    missing: 'A reminder before the visit, and a way to fill a cancellation the same week.',
+    ideas: [
+      {
+        icon: <Mail className="w-3.5 h-3.5" aria-hidden="true" />,
+        title: 'Visit reminders',
+        category: 'Operations',
+        hours: 'About 3 hrs a week',
+        impact: 'About $500 a month from fewer empty chairs',
+      },
+      {
+        icon: <CalendarCheck className="w-3.5 h-3.5" aria-hidden="true" />,
+        title: 'Same-week openings',
+        category: 'Sales',
+        hours: 'About 2 hrs a week',
+        impact: 'Cancellations filled from the waitlist',
+      },
+    ],
+  },
+];
+
+function ExampleIdea({ idea }: { idea: ExampleIdeaData }) {
+  return (
+    <div className="h-full rounded-xl border border-primary bg-primary px-3.5 py-3.5 shadow-[var(--highlight-hairline),var(--elevate-sm)]">
+      <div className="flex items-start justify-between gap-2 mb-2.5">
+        <span className="w-7 h-7 rounded-lg bg-accent/10 text-accent flex items-center justify-center shrink-0">
+          {idea.icon}
+        </span>
+        <span className={`shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-medium ${getCategoryClass(idea.category)}`}>
+          {idea.category}
+        </span>
+      </div>
+      <p className="text-sm font-semibold text-primary font-display tracking-[-0.01em] leading-snug">
+        {idea.title}
+      </p>
+      <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-primary">
+        <Clock className="w-3.5 h-3.5 text-tertiary shrink-0" aria-hidden="true" />
+        {idea.hours}
+      </p>
+      <p className="mt-0.5 text-xs font-medium text-primary leading-snug">{idea.impact}</p>
+    </div>
+  );
+}
 
 export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -204,11 +315,10 @@ export default function Home() {
                 variants={fadeUp}
                 className="text-4xl sm:text-5xl lg:text-[3.25rem] font-extrabold text-primary leading-[1.05] tracking-[-0.035em] font-hero mb-5"
               >
-                Find the AI tools that fit{' '}
-                <span className="lg:block">your business</span>
+                See what your business is missing
               </motion.h1>
-              <motion.p variants={fadeUp} className="text-base md:text-lg text-secondary leading-relaxed max-w-[38ch] mb-6">
-                Describe what you do. You get four specific tools, with cost, setup time, and what to try first. No account.
+              <motion.p variants={fadeUp} className="text-base md:text-lg text-secondary leading-relaxed max-w-[42ch] mb-6">
+                Describe what you do. If we need a name, a city, or a website, we&apos;ll ask once. Then you see the gaps, and four ideas with the hours and money they could return.
               </motion.p>
               <motion.div variants={fadeUp} className="flex flex-wrap gap-x-5 gap-y-2">
                 {['No signup', 'No credit card', 'Ready in a few seconds'].map((text) => (
@@ -236,16 +346,18 @@ export default function Home() {
         </div>
       </SectionWrapper>
 
-      {/* How it works — zig-zag, not 3 equal cards */}
+      {/* How it works — one row of three frames */}
       <SectionWrapper id="how-it-works" className="py-20 md:py-28 bg-secondary relative overflow-hidden">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <div className="mb-14 md:mb-16 max-w-xl">
-            <p className="text-xs tracking-[0.18em] text-accent uppercase mb-3 font-semibold">How it works</p>
-            <h2 className="text-3xl md:text-4xl font-bold text-primary mb-4 font-display tracking-[-0.02em]">
-              From one sentence to a clear plan
-            </h2>
-            <p className="text-secondary leading-relaxed">
-              Describe the business. See the tools. Ask for detail, or book a free 30-minute call to implement.
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+          <div className="mb-14 md:mb-16 grid md:grid-cols-12 gap-4 md:gap-10 md:items-end">
+            <div className="md:col-span-7">
+              <p className="text-xs tracking-[0.18em] text-accent uppercase mb-3 font-semibold">How it works</p>
+              <h2 className="text-3xl md:text-4xl font-bold text-primary font-display tracking-[-0.02em]">
+                From one sentence to a clear plan
+              </h2>
+            </div>
+            <p className="md:col-span-5 text-secondary leading-relaxed md:pb-1">
+              Describe the business. See what&apos;s missing. Request a free consult when you want help.
             </p>
           </div>
 
@@ -253,97 +365,57 @@ export default function Home() {
         </div>
       </SectionWrapper>
 
-      {/* Examples — outcomes for other trades, not another copy of the chat */}
+      {/* Examples — findings, then ideas. Same shape as the plan, not another chat. */}
       <SectionWrapper id="examples" className="py-20 md:py-28 bg-secondary relative overflow-hidden">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <div className="mb-12 md:mb-16 max-w-xl">
-            <p className="text-xs tracking-[0.18em] text-accent uppercase mb-3 font-semibold">Examples</p>
-            <h2 className="text-3xl md:text-4xl font-bold text-primary mb-4 font-display tracking-[-0.02em]">
-              Built for businesses like yours
-            </h2>
-            <p className="text-secondary leading-relaxed">
-              A restaurant, a studio, and a dental practice. The change comes first. The tool is the second line.
+          <div className="mb-14 md:mb-16 grid md:grid-cols-12 gap-4 md:gap-10 md:items-end">
+            <div className="md:col-span-7">
+              <p className="text-xs tracking-[0.18em] text-accent uppercase mb-3 font-semibold">Examples</p>
+              <h2 className="text-3xl md:text-4xl font-bold text-primary font-display tracking-[-0.02em]">
+                The gaps, then the ideas
+              </h2>
+            </div>
+            <p className="md:col-span-5 text-secondary leading-relaxed md:pb-1">
+              A restaurant, a studio, and a dental practice. What&apos;s already public comes first. Then two of the four ideas, with hours back and an estimate.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-            <div className="md:col-span-7 rounded-2xl surface-card p-8 md:p-10">
-              <div className="flex items-center gap-3.5 mb-8">
-                <div className="w-12 h-12 rounded-2xl bg-rose-500/10 flex items-center justify-center ring-1 ring-rose-500/20">
-                  <Utensils className="w-6 h-6 text-rose-700 dark:text-rose-400" />
+          <div className="border-t border-primary">
+            {examples.map((example) => (
+              <article
+                key={example.name}
+                className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10 py-8 md:py-10 border-b border-primary"
+              >
+                <div className="md:col-span-5">
+                  <h3 className="text-xl font-semibold text-primary font-display tracking-[-0.02em]">
+                    {example.name}
+                  </h3>
+                  <p className="text-xs text-tertiary mt-1.5">{example.meta}</p>
+                  <p className="mt-4 text-sm text-primary leading-relaxed">{example.summary}</p>
+                  <p className="mt-2 text-sm text-secondary leading-relaxed">
+                    <span className="font-medium text-primary">Already in place. </span>
+                    {example.inPlace}
+                  </p>
+                  <p className="mt-1.5 text-sm text-secondary leading-relaxed">
+                    <span className="font-medium text-primary">Missing. </span>
+                    {example.missing}
+                  </p>
                 </div>
-                <div>
-                  <h3 className="text-xl font-bold text-primary font-display tracking-[-0.01em]">Nonna&apos;s Table</h3>
-                  <p className="text-sm text-secondary">Chicago, IL · 8 employees</p>
+                <div className="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3 content-start">
+                  {example.ideas.map((idea) => (
+                    <ExampleIdea key={idea.title} idea={idea} />
+                  ))}
                 </div>
-              </div>
-
-              <div className="divide-y divide-primary">
-                {[
-                  { outcome: 'Fewer missed calls', tool: 'AI phone ordering' },
-                  { outcome: '~+22% avg ticket', tool: 'Menu pricing assist' },
-                ].map((row) => (
-                  <div key={row.tool} className="py-4 first:pt-0 last:pb-0">
-                    <p className="text-lg font-semibold text-primary font-display tracking-[-0.01em]">{row.outcome}</p>
-                    <p className="text-sm text-secondary mt-1">{row.tool}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="md:col-span-5 flex flex-col gap-5">
-              <div className="rounded-2xl surface-card p-7 flex-1">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-11 h-11 rounded-xl bg-sky-500/10 flex items-center justify-center ring-1 ring-sky-500/20">
-                    <Camera className="w-5 h-5 text-sky-700 dark:text-sky-400" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-bold text-primary font-display">Frame &amp; Light Studio</h3>
-                    <p className="text-xs text-secondary">Austin, TX · Solo</p>
-                  </div>
-                </div>
-                <ul className="space-y-4">
-                  <li>
-                    <p className="text-base font-semibold text-primary font-display tracking-[-0.01em]">Faster edits</p>
-                    <p className="text-sm text-secondary mt-0.5">Photo enhancement</p>
-                  </li>
-                  <li>
-                    <p className="text-base font-semibold text-primary font-display tracking-[-0.01em]">24/7 inquiries</p>
-                    <p className="text-sm text-secondary mt-0.5">Booking chatbot</p>
-                  </li>
-                </ul>
-              </div>
-
-              <div className="rounded-2xl border border-primary bg-primary p-7 flex-1">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-11 h-11 rounded-xl bg-teal-500/10 flex items-center justify-center ring-1 ring-teal-500/20">
-                    <Users className="w-5 h-5 text-teal-700 dark:text-teal-400" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-bold text-primary font-display">North Oak Dental</h3>
-                    <p className="text-xs text-secondary">Ann Arbor, MI · 6 employees</p>
-                  </div>
-                </div>
-                <ul className="space-y-4">
-                  <li>
-                    <p className="text-base font-semibold text-primary font-display tracking-[-0.01em]">Fewer empty chairs</p>
-                    <p className="text-sm text-secondary mt-0.5">Recall reminders</p>
-                  </li>
-                  <li>
-                    <p className="text-base font-semibold text-primary font-display tracking-[-0.01em]">Same-week fills</p>
-                    <p className="text-sm text-secondary mt-0.5">Open-slot texts</p>
-                  </li>
-                </ul>
-              </div>
-            </div>
+              </article>
+            ))}
           </div>
 
-          <div className="mt-12 md:mt-14 flex flex-col sm:flex-row sm:items-center gap-4">
-            <p className="text-secondary text-sm md:text-base flex-1">
-              These are sample outcomes. Yours starts with a sentence about your business.
+          <div className="mt-10 md:mt-12 flex flex-col sm:flex-row sm:items-center gap-4">
+            <p className="text-secondary text-sm md:text-base flex-1 max-w-[62ch]">
+              These are samples. Yours starts with one sentence about the business.
             </p>
             <Button onClick={scrollToInputField} variant="primary" size="lg" className="rounded-xl group/cta shrink-0">
-              See my plan
+              Get recommendations
               <ArrowRight className="w-4 h-4 ml-1 group-hover/cta:translate-x-0.5 transition-transform duration-160" />
             </Button>
           </div>
@@ -367,7 +439,7 @@ export default function Home() {
               },
               {
                 question: 'Can I ask follow-up questions?',
-                answer: 'Yes. Use Tell me more, How do I set it up, Swap, the suggested questions, or type your own. About 10 questions per session, then the chat points you to a free consult or a new search.',
+                answer: 'Yes. Use More info, Contact me, Swap, the suggested questions, or type your own. About 10 questions per session, then the chat points you to a free consult or a new search.',
               },
               {
                 question: 'What if a recommendation is not a fit?',
@@ -375,11 +447,11 @@ export default function Home() {
               },
               {
                 question: 'What will the recommendations include?',
-                answer: 'A use case, named tools, difficulty, a monthly cost range, and setup time. Written for that business.',
+                answer: 'A short write-up of the gap, an estimate of hours back, and an estimate of savings or revenue. Written for that business.',
               },
               {
                 question: 'Do I need technical skills?',
-                answer: 'No. Setup answers are numbered steps in plain English.',
+                answer: 'No. The chat explains the gap. The consult is where you decide what to set up.',
               },
               {
                 question: 'Is this really free?',
@@ -391,7 +463,7 @@ export default function Home() {
               },
               {
                 question: 'Can someone help me implement this?',
-                answer: 'Yes. A free consult covers the tools, budget, and what to set up first.',
+                answer: 'Yes. A free consult walks through the gaps and what to do first.',
               },
             ].map((faq, index) => (
               <AccordionItem key={faq.question}>
@@ -439,7 +511,7 @@ export default function Home() {
                 One sentence starts the plan.
               </h2>
               <p className="text-base text-zinc-400 dark:text-zinc-500 max-w-md leading-relaxed">
-                Describe the business. Ask about cost, setup, or what to try first.
+                Describe the business. See the gaps, then request a call if you want help.
               </p>
             </div>
             <div className="md:col-span-5 md:flex md:justify-end">
@@ -447,7 +519,7 @@ export default function Home() {
                 onClick={scrollToInputField}
                 className="px-8 py-3.5 text-base text-zinc-950 dark:text-white font-semibold rounded-xl bg-white dark:bg-zinc-950 border border-white/15 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 min-h-[48px] group/cta"
               >
-                See my plan
+                Get recommendations
                 <ArrowRight className="w-4 h-4 ml-2 group-hover/cta:translate-x-0.5 transition-transform duration-160" />
               </Button>
             </div>

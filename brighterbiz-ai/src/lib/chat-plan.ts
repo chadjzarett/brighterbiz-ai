@@ -40,6 +40,5 @@ export function isReplaced(replacedTitles: Set<string>, title: string) {
 
 export const actionMessages = {
   tellMeMore: (title: string) => `Tell me more about "${title}".`,
-  setup: (title: string) => `How do I set up "${title}"? Walk me through the steps.`,
   swap: (title: string) => `"${title}" isn't a fit for us. Can you swap it for a different recommendation?`,
 };

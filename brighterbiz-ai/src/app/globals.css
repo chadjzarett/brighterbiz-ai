@@ -271,6 +271,72 @@
   .example-card {
     background-color: rgb(var(--color-bg-primary));
   }
+
+  /* Follow-up chips: ink fill, cobalt ring on hover. Press feedback is instant. */
+  .prompt-chip {
+    background-color: rgb(9 9 11);
+    color: rgb(250 250 249);
+    box-shadow: 0 0 0 1px transparent;
+    transition:
+      transform 160ms var(--ease-out),
+      background-color 160ms var(--ease-out),
+      box-shadow 160ms var(--ease-out);
+  }
+
+  .prompt-chip:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .prompt-chip:focus-visible {
+    box-shadow: 0 0 0 1px rgb(var(--color-accent));
+  }
+
+  .dark .prompt-chip {
+    background-color: rgb(244 244 245);
+    color: rgb(9 9 11);
+  }
+
+  /* Card actions stay quieter than follow-up chips, with a visible outline. */
+  .card-chip {
+    background-color: rgb(var(--color-bg-tertiary));
+    color: rgb(var(--color-text-secondary));
+    border: 1px solid rgb(161 161 170);
+    transition:
+      transform 160ms var(--ease-out),
+      background-color 160ms var(--ease-out),
+      color 160ms var(--ease-out),
+      border-color 160ms var(--ease-out);
+  }
+
+  .card-chip:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .dark .card-chip {
+    border-color: rgb(161 161 170);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .prompt-chip:hover:not(:disabled) {
+    background-color: rgb(39 39 42);
+    box-shadow: 0 0 0 1px rgb(var(--color-accent));
+  }
+
+  .dark .prompt-chip:hover:not(:disabled) {
+    background-color: rgb(255 255 255);
+    box-shadow: 0 0 0 1px rgb(var(--color-accent));
+  }
+
+  .card-chip:hover:not(:disabled) {
+    background-color: rgb(var(--color-bg-active));
+    color: rgb(var(--color-text-primary));
+    border-color: rgb(113 113 122);
+  }
+
+  .dark .card-chip:hover:not(:disabled) {
+    border-color: rgb(244 244 245);
+  }
 }
 
 /* ============================================ */

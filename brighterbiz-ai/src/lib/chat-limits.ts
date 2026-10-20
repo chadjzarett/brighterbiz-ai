@@ -5,7 +5,7 @@ export const MAX_MESSAGE_CHARS = 1000;
 const RECENT_MESSAGE_COUNT = 12;
 
 export const TURN_LIMIT_MESSAGE =
-  "You've reached the limit for this session. Book a free consult to keep going with an expert, or start a new search.";
+  "You've reached the limit for this session. Request a free consult to keep going, or start a new search.";
 
 export function countUserTurns(messages: Pick<ChatUIMessage, 'role'>[]) {
   return messages.filter((message) => message.role === 'user').length;

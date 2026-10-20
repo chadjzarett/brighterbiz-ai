@@ -22,7 +22,7 @@ export function ChatHandoff({ text }: { text: string | null }) {
           className="fixed inset-0 z-40 bg-secondary"
           aria-hidden="true"
         >
-          <div className="max-w-3xl mx-auto px-4 pt-28 md:pt-32 space-y-8">
+          <div className="mx-auto w-full max-w-[52rem] px-6 sm:px-8 pt-28 md:pt-32 space-y-8">
             <motion.div
               initial={{ opacity: 0, y: 32 }}
               animate={{ opacity: 1, y: 0 }}

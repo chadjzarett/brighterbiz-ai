@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -40,9 +40,8 @@ interface Recommendation {
   title: string;
   description: string;
   category: string;
-  difficulty: string;
-  estimatedCost: string;
-  timeToImplement: string;
+  hoursSaved?: string;
+  impact?: string;
 }
 
 interface ConsultationModalProps {
@@ -50,13 +49,15 @@ interface ConsultationModalProps {
   onClose: () => void;
   businessDescription: string;
   recommendations: Recommendation[];
+  preselectedTitle?: string;
 }
 
 export default function ConsultationModal({
   isOpen,
   onClose,
   businessDescription,
-  recommendations
+  recommendations,
+  preselectedTitle,
 }: ConsultationModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -78,6 +79,17 @@ export default function ConsultationModal({
   });
 
   const selectedRecommendations = watch('selectedRecommendations') || [];
+  const wasOpen = useRef(false);
+
+  useEffect(() => {
+    if (isOpen && !wasOpen.current) {
+      const titles = recommendations.map((rec) => rec.title);
+      const onlyThisCard =
+        preselectedTitle && titles.includes(preselectedTitle) ? [preselectedTitle] : titles;
+      setValue('selectedRecommendations', onlyThisCard);
+    }
+    wasOpen.current = isOpen;
+  }, [isOpen, preselectedTitle, recommendations, setValue]);
   const firstName = watch('firstName');
   const lastName = watch('lastName');
   const email = watch('email');
@@ -204,7 +216,7 @@ export default function ConsultationModal({
               </div>
               <div className="flex items-start space-x-3">
                 <CheckCircle2 className="w-5 h-5 text-accent-success mt-0.5 flex-shrink-0" />
-                <span className="text-sm text-primary">Specific tool recommendations based on your budget and timeline</span>
+                <span className="text-sm text-primary">A walkthrough of the gaps and which idea to start with</span>
               </div>
               <div className="flex items-start space-x-3">
                 <CheckCircle2 className="w-5 h-5 text-accent-success mt-0.5 flex-shrink-0" />
@@ -234,10 +246,10 @@ export default function ConsultationModal({
         <div className="sticky top-0 z-10 bg-elevated border-b border-primary px-6 py-4 rounded-t-2xl">
           <DialogHeader>
             <DialogTitle className="text-xl font-semibold text-primary">
-              Schedule Your Free Consultation
+              Request a free consult
             </DialogTitle>
             <DialogDescription className="text-sm text-secondary mt-1">
-              Get personalized help implementing AI in your business
+              Tell us how to reach you. We&apos;ll follow up about the gaps and what to set up first.
             </DialogDescription>
           </DialogHeader>
         </div>
@@ -451,7 +463,7 @@ export default function ConsultationModal({
                   />
                   <label htmlFor={`rec-${rec.id}`} className="flex-1 cursor-pointer">
                     <div className="text-sm font-medium text-primary">{rec.title}</div>
-                    <div className="text-xs text-secondary mt-1">{rec.category} • {rec.difficulty}</div>
+                    <div className="text-xs text-secondary mt-1">{rec.category}</div>
                   </label>
                 </div>
               ))}
@@ -500,7 +512,7 @@ export default function ConsultationModal({
                     Submitting...
                   </>
                 ) : (
-                  'Schedule Consultation'
+                  'Request a consult'
                 )}
               </Button>
             </div>

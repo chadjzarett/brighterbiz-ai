@@ -69,7 +69,7 @@ export default function FloatingConnectButton({ onConnectClick }: FloatingConnec
                       </button>
                     </div>
                     <p className="text-secondary text-xs mb-3 leading-relaxed">
-                      Free 30-minute consult with an AI implementation expert.
+                      Free consult. We&apos;ll follow up to find a time.
                     </p>
                     <Button
                       onClick={handleClick}
@@ -77,7 +77,7 @@ export default function FloatingConnectButton({ onConnectClick }: FloatingConnec
                       size="sm"
                       className="w-full rounded-lg"
                     >
-                      Schedule Consultation
+                      Request a consult
                     </Button>
                   </div>
                 </motion.div>

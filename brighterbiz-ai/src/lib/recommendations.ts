@@ -15,12 +15,14 @@ export const recommendationSchema = z.object({
   title: z.string().describe('Short, professional title, max 6 words'),
   description: z
     .string()
-    .describe('2-3 sentences (40-60 words) starting with an action verb, specific to this business'),
+    .describe('One sentence, about 140 characters, on the gap and why this idea matters for this business. No product or tool names.'),
   category: z.enum(CATEGORIES),
-  suggestedTools: z.array(z.string()).describe('3-6 realistic tools or platforms'),
-  difficulty: z.enum(['Easy', 'Medium', 'Advanced']),
-  estimatedCost: z.string().describe('Realistic small-business range, e.g. "$20–100/month"'),
-  timeToImplement: z.string().describe('Short human-friendly range, e.g. "1–2 weeks"'),
+  hoursSaved: z
+    .string()
+    .describe('Labeled estimate of time back, e.g. "About 4–6 hours a week"'),
+  impact: z
+    .string()
+    .describe('Labeled estimate of savings or revenue, e.g. "Roughly $200–400 a month in recovered bookings"'),
 });
 
 export type RecommendationInput = z.infer<typeof recommendationSchema>;

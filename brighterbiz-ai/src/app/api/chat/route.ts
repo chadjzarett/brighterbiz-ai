@@ -7,7 +7,7 @@ import {
   toUIMessageStream,
 } from 'ai';
 import { openai } from '@ai-sdk/openai';
-import { chatTools, type ChatUIMessage } from '@/lib/chat-tools';
+import { createChatTools, type ChatTools, type ChatUIMessage } from '@/lib/chat-tools';
 import {
   countUserTurns,
   getMessageText,
@@ -55,18 +55,23 @@ export async function POST(request: Request) {
     );
   }
 
+  const tools = createChatTools();
   const result = streamText({
     model: openai('gpt-6-luna'),
     reasoning: 'none',
     instructions: buildChatInstructions(formData),
     messages: await convertToModelMessages(trimHistory(messages)),
-    tools: chatTools,
-    stopWhen: [hasToolCall('presentRecommendations'), isStepCount(4)],
-    maxOutputTokens: 2500,
+    tools,
+    stopWhen: [
+      hasToolCall('askForDetails'),
+      hasToolCall('presentRecommendations'),
+      isStepCount(6),
+    ],
+    maxOutputTokens: 4000,
   });
 
   return createUIMessageStreamResponse({
-    stream: toUIMessageStream<typeof chatTools, ChatUIMessage>({
+    stream: toUIMessageStream<ChatTools, ChatUIMessage>({
       stream: result.stream,
       originalMessages: messages,
       onError: (error) => {

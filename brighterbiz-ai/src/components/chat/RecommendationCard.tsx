@@ -1,28 +1,25 @@
 'use client';
 
-import { Clock, DollarSign, Shuffle } from 'lucide-react';
+import { Clock, Shuffle } from 'lucide-react';
 import { actionMessages } from '@/lib/chat-plan';
 import {
   getCategoryClass,
-  getDifficultyConfig,
   getRecommendationIcon,
   type RecommendationInput,
 } from '@/lib/recommendations';
 import { useChatActions } from './ChatActionsContext';
 
-type PartialRecommendation = Partial<Omit<RecommendationInput, 'suggestedTools'>> & {
-  suggestedTools?: (string | undefined)[];
-};
+type PartialRecommendation = Partial<RecommendationInput>;
 
 export function isRenderableRecommendation(rec: PartialRecommendation | undefined) {
   return Boolean(rec?.title && rec.category);
 }
 
 const actionButtonClass =
-  'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-tertiary text-secondary hover:text-primary hover:bg-hover active:scale-[0.97] transition-[transform,color,background-color] duration-160 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100';
+  'card-chip inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed';
 
 function RecommendationActions({ title }: { title: string }) {
-  const { sendAction, canSend } = useChatActions();
+  const { sendAction, openConsultation, canSend } = useChatActions();
 
   return (
     <div className="flex flex-wrap items-center gap-2 pt-3">
@@ -32,15 +29,14 @@ function RecommendationActions({ title }: { title: string }) {
         disabled={!canSend}
         onClick={() => sendAction(actionMessages.tellMeMore(title))}
       >
-        Tell me more
+        More info
       </button>
       <button
         type="button"
         className={actionButtonClass}
-        disabled={!canSend}
-        onClick={() => sendAction(actionMessages.setup(title))}
+        onClick={() => openConsultation(title)}
       >
-        How do I set it up?
+        Contact me
       </button>
       <button
         type="button"
@@ -66,11 +62,6 @@ export function RecommendationCard({ recommendation, showActions, replaced }: Re
   const title = recommendation.title ?? '';
   const category = recommendation.category ?? '';
   const Icon = getRecommendationIcon({ title, category });
-  const tools = (recommendation.suggestedTools ?? []).filter((tool): tool is string => Boolean(tool));
-  const difficulty = recommendation.difficulty
-    ? getDifficultyConfig(recommendation.difficulty)
-    : null;
-  const DifficultyIcon = difficulty?.Icon;
 
   return (
     <article
@@ -100,52 +91,28 @@ export function RecommendationCard({ recommendation, showActions, replaced }: Re
         )}
       </div>
 
-      <p className="text-sm text-secondary leading-relaxed mb-4 flex-grow">
+      <p className="text-sm text-secondary leading-relaxed mb-4 line-clamp-2">
         {recommendation.description}
       </p>
 
-      {tools.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 mb-4" aria-label="Suggested tools">
-          {tools.map((tool) => (
-            <span
-              key={tool}
-              className="px-2 py-0.5 bg-tertiary text-secondary text-xs rounded-md font-medium"
-            >
-              {tool}
-            </span>
-          ))}
-        </div>
-      )}
+      <div className="mt-auto">
+        {(recommendation.hoursSaved || recommendation.impact) && (
+          <p className="pt-3 border-t border-primary text-xs font-medium text-primary leading-relaxed">
+            {recommendation.hoursSaved && (
+              <span className="inline-flex items-center gap-1.5 align-middle">
+                <Clock className="w-3.5 h-3.5 text-tertiary shrink-0" aria-hidden="true" />
+                {recommendation.hoursSaved}
+              </span>
+            )}
+            {recommendation.hoursSaved && recommendation.impact && (
+              <span className="text-tertiary"> · </span>
+            )}
+            {recommendation.impact}
+          </p>
+        )}
 
-      <div className="mt-auto pt-3 border-t border-primary flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-secondary min-h-[2.25rem]">
-        {difficulty && DifficultyIcon && (
-          <span
-            className={`inline-flex items-center gap-1.5 font-medium ${difficulty.text}`}
-            aria-label={difficulty.label}
-          >
-            <DifficultyIcon className="w-3.5 h-3.5" aria-hidden="true" />
-            {recommendation.difficulty}
-          </span>
-        )}
-        {recommendation.timeToImplement && (
-          <span className="inline-flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-tertiary" aria-hidden="true" />
-            <span className="font-medium text-primary tabular-nums">
-              {recommendation.timeToImplement}
-            </span>
-          </span>
-        )}
-        {recommendation.estimatedCost && (
-          <span className="inline-flex items-center gap-1.5">
-            <DollarSign className="w-3.5 h-3.5 text-tertiary" aria-hidden="true" />
-            <span className="font-medium text-primary tabular-nums">
-              {recommendation.estimatedCost}
-            </span>
-          </span>
-        )}
+        {showActions && !replaced && <RecommendationActions title={title} />}
       </div>
-
-      {showActions && !replaced && <RecommendationActions title={title} />}
     </article>
   );
 }
@@ -158,8 +125,7 @@ export function RecommendationCardSkeleton() {
         <div className="h-4 w-1/2 skeleton-shimmer rounded" />
       </div>
       <div className="h-3 w-full skeleton-shimmer rounded" />
-      <div className="h-3 w-5/6 skeleton-shimmer rounded" />
-      <div className="h-3 w-3/5 skeleton-shimmer rounded" />
+      <div className="h-3 w-4/5 skeleton-shimmer rounded" />
       <div className="flex gap-2 pt-1">
         <div className="h-5 w-16 skeleton-shimmer rounded-md" />
         <div className="h-5 w-20 skeleton-shimmer rounded-md" />

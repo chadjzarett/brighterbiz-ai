@@ -25,7 +25,7 @@ export function ConsultationCard() {
           Want help putting this plan in place?
         </p>
         <p className="text-sm text-zinc-400 dark:text-zinc-600 mt-0.5">
-          Free 30-minute consult with an implementation expert. No commitment.
+          Free consult. We&apos;ll follow up to find a time. No commitment.
         </p>
       </div>
       <button
@@ -33,7 +33,7 @@ export function ConsultationCard() {
         onClick={openConsultation}
         className="group/cta inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white dark:bg-zinc-950 text-zinc-950 dark:text-white text-sm font-semibold hover:opacity-90 active:scale-[0.97] transition-[transform,opacity] duration-160 cursor-pointer shrink-0"
       >
-        Book a free consult
+        Request a free consult
         <ArrowRight className="w-4 h-4 group-hover/cta:translate-x-0.5 transition-transform duration-160" aria-hidden="true" />
       </button>
     </motion.div>
