@@ -19,6 +19,18 @@
   --color-border-primary: #e5e7eb;
   --color-border-secondary: #d1d5db;
 
+  /* shadcn semantic tokens, mapped onto the theme variables below so
+     registry components (bubble, message, trace) follow light/dark.
+     `primary` / `secondary` are intentionally omitted: they already exist
+     as custom utilities in this file. */
+  --color-background: rgb(var(--color-bg-primary));
+  --color-foreground: rgb(var(--color-text-primary));
+  --color-muted: rgb(var(--color-bg-tertiary));
+  --color-muted-foreground: rgb(var(--color-text-secondary));
+  --color-border: rgb(var(--color-border-primary));
+  --color-ring: rgb(var(--color-border-focus));
+  --color-destructive: #dc2626;
+
   /* Theme-aware elevation — values live on :root / .dark */
   --shadow-sm: var(--elevate-sm);
   --shadow-md: var(--elevate-md);
@@ -171,6 +183,35 @@
     background-color: rgb(var(--color-bg-elevated));
   }
 
+  /* Homepage paper. One ground for the whole landing page.
+     Scoped so the results thread keeps its own surface. */
+  .bg-paper {
+    background-color: rgb(250 250 250);
+  }
+
+  .dark .bg-paper {
+    background-color: rgb(28 26 24);
+  }
+
+  /* Cool wash behind the homepage hero. The bottom of the layer is the page paper, so the next section has no edge. */
+  .hero-wash {
+    background:
+      linear-gradient(rgb(0 0 0 / 0) 42%, rgb(250 250 250) 100%),
+      linear-gradient(90deg, rgb(255 255 255) 0%, rgb(239 243 249) 17%, rgb(227 234 245) 50%, rgb(239 243 249) 83%, rgb(255 255 255) 100%);
+  }
+
+  .dark .hero-wash {
+    background: none;
+  }
+
+  .hero-headline {
+    color: rgb(32 32 32);
+  }
+
+  .dark .hero-headline {
+    color: rgb(var(--color-text-primary));
+  }
+
   /* Shared card / panel surface — works on light stone and dark zinc */
   .surface-card {
     background-color: rgb(var(--color-bg-elevated));
@@ -240,10 +281,6 @@
     font-family: var(--font-hero), 'Sora', sans-serif;
   }
 
-  .font-accent {
-    font-family: var(--font-accent), 'Instrument Serif', serif;
-  }
-
   /* Screen reader only */
   .sr-only {
     position: absolute;
@@ -272,31 +309,52 @@
     background-color: rgb(var(--color-bg-primary));
   }
 
-  /* Follow-up chips: ink fill, cobalt ring on hover. Press feedback is instant. */
-  .prompt-chip {
-    background-color: rgb(9 9 11);
-    color: rgb(250 250 249);
-    box-shadow: 0 0 0 1px transparent;
+  /* User turn: warm stone, a step lighter than the page. */
+  .user-bubble {
+    background-color: rgb(255 252 247);
+    box-shadow: inset 0 0 0 1px rgb(24 24 27 / 0.05);
+  }
+
+  .dark .user-bubble {
+    background-color: rgb(39 39 42);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  }
+
+  /* One primary action shape: the consult ask and the turn-limit ask. */
+  .ink-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    width: 100%;
+    border-radius: 9999px;
+    background-color: rgb(var(--color-ink));
+    color: rgb(var(--color-text-inverse));
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    padding: 0.9rem 1.25rem;
+    cursor: pointer;
     transition:
       transform 160ms var(--ease-out),
-      background-color 160ms var(--ease-out),
-      box-shadow 160ms var(--ease-out);
+      opacity 160ms var(--ease-out);
   }
 
-  .prompt-chip:active:not(:disabled) {
-    transform: scale(0.97);
+  .ink-pill:active {
+    transform: scale(0.98);
   }
 
-  .prompt-chip:focus-visible {
-    box-shadow: 0 0 0 1px rgb(var(--color-accent));
+  .ink-pill-icon {
+    display: inline-flex;
+    width: 1.75rem;
+    height: 1.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background-color: rgb(var(--color-text-inverse) / 0.14);
   }
 
-  .dark .prompt-chip {
-    background-color: rgb(244 244 245);
-    color: rgb(9 9 11);
-  }
-
-  /* Card actions stay quieter than follow-up chips, with a visible outline. */
+  /* Card actions stay quiet, with a visible outline. */
   .card-chip {
     background-color: rgb(var(--color-bg-tertiary));
     color: rgb(var(--color-text-secondary));
@@ -318,14 +376,8 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .prompt-chip:hover:not(:disabled) {
-    background-color: rgb(39 39 42);
-    box-shadow: 0 0 0 1px rgb(var(--color-accent));
-  }
-
-  .dark .prompt-chip:hover:not(:disabled) {
-    background-color: rgb(255 255 255);
-    box-shadow: 0 0 0 1px rgb(var(--color-accent));
+  .ink-pill:hover {
+    opacity: 0.92;
   }
 
   .card-chip:hover:not(:disabled) {
@@ -493,6 +545,28 @@ input[type="number"] {
   scrollbar-color: rgb(var(--color-border-secondary)) rgb(var(--color-bg-secondary));
 }
 
+/* Edge fade for horizontal chip rows. Covers stick to the content, so the
+   fade only shows on a side that can still scroll. */
+@utility scroll-fade-x {
+  background-image:
+    linear-gradient(to right, rgb(var(--color-bg-secondary)), transparent),
+    linear-gradient(to left, rgb(var(--color-bg-secondary)), transparent),
+    radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.12), transparent),
+    radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.12), transparent);
+  background-position:
+    0 0,
+    100% 0,
+    0 0,
+    100% 0;
+  background-repeat: no-repeat;
+  background-size:
+    1.25rem 100%,
+    1.25rem 100%,
+    0.75rem 100%,
+    0.75rem 100%;
+  background-attachment: local, local, scroll, scroll;
+}
+
 /* ============================================ */
 /* SELECTION STYLING                            */
 /* ============================================ */
@@ -569,12 +643,29 @@ input[type="number"] {
 /* HERO / FORM SURFACE                          */
 /* ============================================ */
 
+.hero-form-card {
+  background-color: #fff;
+  border: 1px solid transparent;
+  box-shadow: 0 2px 3px rgb(0 0 0 / 0.1), 0 1px 1px rgb(0 0 0 / 0.04);
+}
+
+.dark .hero-form-card {
+  background-color: rgb(var(--color-bg-elevated));
+  border-color: transparent;
+  box-shadow: 0 2px 3px rgb(0 0 0 / 0.4);
+}
+
 .hero-form-wrapper:focus-within .hero-form-card {
-  border-color: rgb(var(--color-accent) / 0.28);
-  box-shadow:
-    var(--highlight-hairline),
-    var(--elevate-card),
-    0 0 0 1px rgb(var(--color-accent) / 0.1);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.12), 0 8px 16px -10px rgb(24 24 27 / 0.16);
+}
+
+.dark .hero-form-wrapper:focus-within .hero-form-card {
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
+}
+
+.hero-form-card.border-red-500,
+.hero-form-wrapper:focus-within .hero-form-card.border-red-500 {
+  border-color: rgb(220 38 38);
 }
 
 .hero-type-caret {
@@ -591,6 +682,246 @@ input[type="number"] {
 @keyframes hero-caret-pulse {
   0%, 42% { opacity: 1; }
   58%, 100% { opacity: 0.12; }
+}
+
+/* Landing actions. One black pill, with a short contact shadow. */
+.cta-pill {
+  display: inline-flex;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background-color: rgb(24 24 27);
+  padding-inline: 1rem;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow: 0 2px 3px rgb(0 0 0 / 0.24);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    background-color 160ms var(--ease-out),
+    box-shadow 240ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
+
+/* Sheen that sweeps across the pill on hover. */
+.cta-pill::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 55%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgb(255 255 255 / 0.22) 50%,
+    transparent 100%
+  );
+  transform: translateX(-130%) skewX(-18deg);
+  pointer-events: none;
+  z-index: -1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cta-pill:hover {
+    transform: translateY(-1px);
+    box-shadow:
+      0 6px 14px rgb(0 0 0 / 0.22),
+      0 2px 3px rgb(0 0 0 / 0.2);
+  }
+
+  .cta-pill:hover::after {
+    transform: translateX(300%) skewX(-18deg);
+    transition: transform 650ms var(--ease-out);
+  }
+}
+
+.cta-pill:focus-visible {
+  outline: 2px solid rgb(24 24 27);
+  outline-offset: 3px;
+}
+
+/* Top nav links. Underline draws in from the left on hover, exits to the right. */
+.nav-link {
+  position: relative;
+  display: inline-block;
+  padding-block: 4px;
+  transition:
+    color 160ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1.5px;
+  border-radius: 999px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 280ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover {
+    transform: translateY(-1px);
+  }
+
+  .nav-link:hover::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+}
+
+.nav-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+.nav-link:active {
+  transform: translateY(0) scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-link,
+  .nav-link::after {
+    transition: color 160ms linear;
+  }
+
+  .nav-link:hover {
+    transform: none;
+  }
+}
+
+.cta-pill-lg {
+  height: 2.75rem;
+  padding-inline: 1.35rem;
+  font-size: 15px;
+}
+
+.cta-pill:hover {
+  background-color: rgb(39 39 42);
+}
+
+.cta-pill:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.24);
+  transition-duration: 100ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-pill,
+  .cta-pill:hover,
+  .cta-pill:active {
+    transform: none;
+    transition: background-color 160ms linear;
+  }
+
+  .cta-pill::after {
+    display: none;
+  }
+}
+
+.dark .cta-pill {
+  background-color: rgb(244 244 245);
+  color: rgb(24 24 27);
+  box-shadow: 0 2px 3px rgb(0 0 0 / 0.4);
+}
+
+.dark .cta-pill:hover {
+  background-color: #fff;
+}
+
+.dark .cta-pill::after {
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgb(0 0 0 / 0.08) 50%,
+    transparent 100%
+  );
+}
+
+.dark .cta-pill:focus-visible {
+  outline-color: rgb(244 244 245);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dark .cta-pill:hover {
+    box-shadow:
+      0 6px 14px rgb(0 0 0 / 0.5),
+      0 2px 3px rgb(0 0 0 / 0.4);
+  }
+}
+
+.dark .cta-pill:active {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+}
+
+.hero-plan-button {
+  box-shadow: 0 2px 3px rgb(0 0 0 / 0.24);
+}
+
+.dark .hero-plan-button {
+  box-shadow: 0 2px 3px rgb(0 0 0 / 0.4);
+}
+
+/* Hero submit: a circle until the description is long enough, then a labeled pill. */
+.hero-plan-reveal {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-columns 420ms var(--ease-out),
+    opacity 180ms var(--ease-out);
+}
+
+.hero-plan-reveal[data-open="true"] {
+  grid-template-columns: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-columns 420ms var(--ease-out),
+    opacity 280ms var(--ease-out) 90ms;
+}
+
+.hero-plan-reveal > span {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.hero-plan-arrow {
+  transform: rotate(-90deg);
+  transition: transform 420ms var(--ease-out);
+}
+
+.hero-plan-arrow[data-open="true"] {
+  transform: rotate(0deg);
+}
+
+.hero-plan-button[data-ready="true"] {
+  animation: hero-plan-arrive 480ms var(--ease-out);
+}
+
+@keyframes hero-plan-arrive {
+  0% { transform: scale(1); }
+  42% { transform: scale(1.045); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-plan-reveal,
+  .hero-plan-arrow {
+    transition: none;
+  }
+
+  .hero-plan-button[data-ready="true"] {
+    animation: none;
+  }
 }
 
 @property --border-beam-angle {
@@ -649,6 +980,43 @@ input[type="number"] {
   animation: status-pulse 1.6s var(--ease-in-out) infinite;
 }
 
+/* Three dots beside an in-progress chat status. */
+.typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 1em;
+}
+
+.typing-dots > span {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgb(var(--color-text-tertiary));
+  animation: typing-dot 1.2s var(--ease-in-out) infinite;
+}
+
+.typing-dots > span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.typing-dots > span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes typing-dot {
+  0%,
+  70%,
+  100% {
+    opacity: 0.28;
+    transform: translateY(0);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
 @keyframes status-pulse {
   0%,
   100% {
@@ -659,8 +1027,112 @@ input[type="number"] {
   }
 }
 
+/* Sheet: slide in from the edge, then let the form settle */
+@keyframes sheet-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sheet-overlay-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes sheet-in-right {
+  from { transform: translate3d(100%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes sheet-out-right {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(100%, 0, 0); }
+}
+
+@keyframes sheet-in-left {
+  from { transform: translate3d(-100%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes sheet-out-left {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-100%, 0, 0); }
+}
+
+@keyframes sheet-settle {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+[data-slot="sheet-overlay"][data-state="open"] {
+  animation: sheet-overlay-in 280ms var(--ease-out) both;
+}
+
+[data-slot="sheet-overlay"][data-state="closed"] {
+  animation: sheet-overlay-out 220ms var(--ease-out) both;
+}
+
+[data-slot="sheet-content"][data-side="right"][data-state="open"] {
+  animation: sheet-in-right 480ms var(--ease-out) both;
+}
+
+[data-slot="sheet-content"][data-side="right"][data-state="closed"] {
+  animation: sheet-out-right 320ms var(--ease-out) both;
+}
+
+[data-slot="sheet-content"][data-side="left"][data-state="open"] {
+  animation: sheet-in-left 480ms var(--ease-out) both;
+}
+
+[data-slot="sheet-content"][data-side="left"][data-state="closed"] {
+  animation: sheet-out-left 320ms var(--ease-out) both;
+}
+
+[data-slot="sheet-content"][data-state="open"] [data-slot="sheet-header"] {
+  animation: sheet-settle 420ms var(--ease-out) 70ms both;
+}
+
+[data-slot="sheet-content"][data-state="open"] form > div {
+  animation: sheet-settle 460ms var(--ease-out) 120ms both;
+}
+
+[data-slot="sheet-content"][data-state="open"] [data-slot="sheet-footer"] {
+  animation: sheet-settle 420ms var(--ease-out) 180ms both;
+}
+
+/* Theme reveal — hard circular mask from the toggle, matching the Blinkit pulse. */
+::view-transition-group(root) {
+  animation-duration: 300ms;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+html.theme-revealing [data-slot='switch'],
+html.theme-revealing [data-slot='switch-thumb'] {
+  transition: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .skeleton-shimmer {
+    animation: none;
+  }
+
+  [data-slot="sheet-overlay"],
+  [data-slot="sheet-content"],
+  [data-slot="sheet-content"] [data-slot="sheet-header"],
+  [data-slot="sheet-content"] form > div,
+  [data-slot="sheet-content"] [data-slot="sheet-footer"] {
     animation: none;
   }
 
@@ -672,5 +1144,11 @@ input[type="number"] {
   .status-pulse {
     animation: none;
     opacity: 1;
+  }
+
+  .typing-dots > span {
+    animation: none;
+    opacity: 0.7;
+    transform: none;
   }
 }

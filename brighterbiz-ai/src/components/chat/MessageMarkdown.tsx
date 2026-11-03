@@ -9,9 +9,21 @@ const components: Components = {
   ul: ({ children }) => <ul className="list-disc pl-5 mb-3 last:mb-0 space-y-1.5 marker:text-tertiary">{children}</ul>,
   ol: ({ children }) => <ol className="list-decimal pl-5 mb-3 last:mb-0 space-y-1.5 marker:text-tertiary marker:font-medium">{children}</ol>,
   li: ({ children }) => <li className="pl-1">{children}</li>,
-  h1: ({ children }) => <h3 className="text-base font-semibold text-primary font-display mt-4 mb-2 first:mt-0">{children}</h3>,
-  h2: ({ children }) => <h3 className="text-base font-semibold text-primary font-display mt-4 mb-2 first:mt-0">{children}</h3>,
-  h3: ({ children }) => <h3 className="text-base font-semibold text-primary font-display mt-4 mb-2 first:mt-0">{children}</h3>,
+  h1: ({ children }) => (
+    <h2 className="font-display text-[1.35rem] font-semibold leading-snug tracking-[-0.025em] text-primary mt-2 mb-2 first:mt-0 sm:text-[1.5rem]">
+      {children}
+    </h2>
+  ),
+  h2: ({ children }) => (
+    <h3 className="font-display text-xl font-semibold leading-snug tracking-[-0.02em] text-primary mt-5 mb-2 first:mt-0">
+      {children}
+    </h3>
+  ),
+  h3: ({ children }) => (
+    <h3 className="font-display text-base font-semibold tracking-[-0.01em] text-primary mt-4 mb-1.5 first:mt-0">
+      {children}
+    </h3>
+  ),
   h4: ({ children }) => <h4 className="text-sm font-semibold text-primary mt-3 mb-1.5 first:mt-0">{children}</h4>,
   a: ({ children, href }) => (
     <a href={href} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-2 hover:opacity-80">

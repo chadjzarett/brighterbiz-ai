@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Outfit, DM_Sans, Sora, Instrument_Serif } from "next/font/google";
+import { Outfit, DM_Sans, Sora } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/providers/theme-provider";
 
@@ -18,13 +18,6 @@ const sora = Sora({
   variable: "--font-hero",
   subsets: ["latin"],
   weight: ["600", "700", "800"],
-});
-
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-accent",
-  subsets: ["latin"],
-  weight: ["400"],
-  style: ["italic"],
 });
 
 export const metadata: Metadata = {
@@ -56,7 +49,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${outfit.variable} ${dmSans.variable} ${sora.variable} ${instrumentSerif.variable} antialiased font-sans`}>
+      <body className={`${outfit.variable} ${dmSans.variable} ${sora.variable} antialiased font-sans`}>
         <ThemeProvider>
           {children}
         </ThemeProvider>

@@ -1,25 +1,168 @@
 'use client';
 
+import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import type { ChatUIMessage } from '@/lib/chat-tools';
 import { isReplaced } from '@/lib/chat-plan';
+import { Accordion } from '@/components/ui/accordion';
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import type { WebsiteOpportunity } from '@/lib/recommendations';
 import { useChatActions } from './ChatActionsContext';
 import {
   RecommendationCard,
   RecommendationCardSkeleton,
   isRenderableRecommendation,
+  type PartialRecommendation,
 } from './RecommendationCard';
 
 const easeOut = [0.23, 1, 0.32, 1] as const;
+
+function opportunitiesHeading(count: number, businessName?: string) {
+  const name = businessName?.trim() || 'your business';
+  if (count <= 0) return `Our top AI opportunities for ${name}`;
+  const noun = count === 1 ? 'opportunity' : 'opportunities';
+  return `Our top ${count} AI ${noun} for ${name}`;
+}
+
+type DigestRow = {
+  id: number;
+  title: string;
+  monthlyCost?: string;
+  kpi?: string;
+};
+
+function RecommendationDigest({ rows }: { rows: DigestRow[] }) {
+  if (rows.length === 0) return null;
+
+  return (
+    <div className="mt-6 w-full min-w-0">
+      <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-tertiary">
+        At a glance
+      </p>
+      <Table className="mt-3">
+        <TableCaption>
+          Monthly costs and revenue examples are planning illustrations, not quotes or guarantees.
+        </TableCaption>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-[100px]">Priority</TableHead>
+            <TableHead>Initiative</TableHead>
+            <TableHead className="text-right">Estimated monthly cost</TableHead>
+            <TableHead>Main KPI impacted</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((row) => (
+            <TableRow key={row.id}>
+              <TableCell className="font-medium">{row.id}</TableCell>
+              <TableCell className="font-medium">{row.title}</TableCell>
+              <TableCell className="text-right tabular-nums">{row.monthlyCost || '—'}</TableCell>
+              <TableCell>{row.kpi || '—'}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+function AdditionalOpportunity({ opportunity }: { opportunity: WebsiteOpportunity }) {
+  return (
+    <div className="mt-4 rounded-[1.5rem] border border-primary bg-elevated px-5 py-5 sm:px-6">
+      <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-tertiary">
+        One additional opportunity
+      </p>
+      <p className="mt-2 font-display text-lg font-semibold tracking-[-0.02em] text-primary">
+        {opportunity.title}
+      </p>
+      <p className="mt-2 max-w-[62ch] text-[15px] leading-relaxed text-secondary">
+        {opportunity.description}
+      </p>
+    </div>
+  );
+}
 
 type PresentRecommendationsPart = Extract<
   ChatUIMessage['parts'][number],
   { type: 'tool-presentRecommendations' }
 >;
 
+function PlanSummary({
+  recommendations,
+}: {
+  recommendations: Array<PartialRecommendation | undefined>;
+}) {
+  const { openConsultation } = useChatActions();
+  const lead = recommendations.find((item) => item?.title);
+  if (!lead?.title) return null;
+
+  return (
+    <div className="mt-3 rounded-[1.5rem] border border-primary bg-elevated px-5 py-5 sm:px-6">
+      <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-tertiary">
+        Where to start
+      </p>
+      <p className="mt-2 font-display text-lg font-semibold tracking-[-0.02em] text-primary">
+        {lead.title}
+      </p>
+      {(lead.implementationEffort || lead.estimatedCost || lead.hoursSaved || lead.impact) && (
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {lead.implementationEffort && (
+            <div>
+              <p className="text-sm text-secondary">Effort to implement</p>
+              <p className="mt-1 text-lg font-semibold tracking-[-0.02em] text-primary">
+                {lead.implementationEffort}
+              </p>
+            </div>
+          )}
+          {lead.estimatedCost && (
+            <div>
+              <p className="text-sm text-secondary">Estimated cost</p>
+              <p className="mt-1 text-lg font-semibold tracking-[-0.02em] text-primary">
+                {lead.estimatedCost}
+              </p>
+            </div>
+          )}
+          {lead.hoursSaved && (
+            <div>
+              <p className="text-sm text-secondary">Time back</p>
+              <p className="mt-1 text-lg font-semibold tracking-[-0.02em] text-emerald-700 dark:text-emerald-400">
+                {lead.hoursSaved}
+              </p>
+            </div>
+          )}
+          {lead.impact && (
+            <div>
+              <p className="text-sm text-secondary">What it could be worth</p>
+              <p className="mt-1 text-lg font-semibold tracking-[-0.02em] text-emerald-700 dark:text-emerald-400">
+                {lead.impact}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+      <button
+        type="button"
+        className="ink-pill mt-5"
+        onClick={() => openConsultation(lead.title)}
+      >
+        Contact us about this
+      </button>
+    </div>
+  );
+}
+
 export function RecommendationCardGroup({ part }: { part: PresentRecommendationsPart }) {
   const reduceMotion = useReducedMotion();
-  const { replacedTitles } = useChatActions();
+  const { replacedTitles, plan, planToolCallId } = useChatActions();
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   if (part.state === 'output-error') {
     return (
@@ -30,31 +173,59 @@ export function RecommendationCardGroup({ part }: { part: PresentRecommendations
   }
 
   const isDone = part.state === 'output-available';
-  const intro = part.input?.intro;
-  const isSwap = Boolean(part.input?.replacesTitle);
+  const intro = part.input?.intro?.trim();
+  const isSwap = Boolean(part.input?.replacesTitle?.trim());
   const recommendations = isDone
     ? part.output.recommendations
     : (part.input?.recommendations ?? []).filter(isRenderableRecommendation);
-  const expectedCount = isSwap ? 1 : 4;
+  const expectedCount = isSwap ? 1 : 5;
   const skeletonCount = isDone ? 0 : Math.max(0, expectedCount - recommendations.length);
+  const businessName = (isDone ? part.output.businessName : undefined) || part.input?.businessName;
+  const websiteOpportunity = isDone ? part.output.websiteOpportunity : undefined;
+  const showDigest = isDone && !isSwap;
+  const digestRows =
+    showDigest && planToolCallId === part.toolCallId && plan.length > 0
+      ? plan
+      : recommendations.flatMap((recommendation, index) =>
+          recommendation?.title
+            ? [
+                {
+                  id: index + 1,
+                  title: recommendation.title,
+                  monthlyCost: recommendation.monthlyCost,
+                  kpi: recommendation.kpi,
+                },
+              ]
+            : []
+        );
 
   return (
-    <div className="mb-4">
-      {intro && <p className="text-[15px] text-primary leading-relaxed mb-4">{intro}</p>}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+    <div className="mb-2">
+      {isSwap && intro && intro !== '.' && (
+        <p className="mb-2 text-[15px] leading-relaxed text-primary">{intro}</p>
+      )}
+      {!isSwap && (
+        <h2 className="mb-1 font-display text-[1.35rem] font-semibold leading-snug tracking-[-0.025em] text-primary sm:text-[1.5rem]">
+          {opportunitiesHeading(isDone ? recommendations.length : 0, businessName)}
+        </h2>
+      )}
+      <Accordion className="mt-3">
         {recommendations.map((recommendation, index) => (
           <motion.div
             key={index}
             initial={reduceMotion ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.28, ease: easeOut }}
-            className="h-full"
           >
             {recommendation && (
               <RecommendationCard
                 recommendation={recommendation}
+                index={index + 1}
+                lead={!isSwap && index === 0}
                 showActions={isDone}
                 replaced={isDone && isReplaced(replacedTitles, recommendation.title ?? '')}
+                isOpen={openIndex === index}
+                onToggle={() => setOpenIndex((current) => (current === index ? null : index))}
               />
             )}
           </motion.div>
@@ -62,7 +233,18 @@ export function RecommendationCardGroup({ part }: { part: PresentRecommendations
         {Array.from({ length: skeletonCount }, (_, index) => (
           <RecommendationCardSkeleton key={`skeleton-${index}`} />
         ))}
-      </div>
+      </Accordion>
+      {showDigest && <RecommendationDigest rows={digestRows} />}
+      {websiteOpportunity?.title && websiteOpportunity.description && (
+        <AdditionalOpportunity opportunity={websiteOpportunity} />
+      )}
+      {isDone && !isSwap && (
+        <PlanSummary
+          recommendations={
+            planToolCallId === part.toolCallId && plan.length > 0 ? plan : recommendations
+          }
+        />
+      )}
     </div>
   );
 }

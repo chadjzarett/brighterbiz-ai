@@ -3,7 +3,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { UserMessage } from './UserMessage';
 import { ThinkingBlock } from './ThinkingBlock';
-import { Lightbulb } from 'lucide-react';
 
 const easeOut = [0.23, 1, 0.32, 1] as const;
 
@@ -34,14 +33,8 @@ export function ChatHandoff({ text }: { text: string | null }) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.2, ease: easeOut, delay: 0.28 }}
-              className="flex gap-3 sm:gap-4"
             >
-              <div className="w-8 h-8 bg-zinc-950 dark:bg-zinc-100 rounded-full flex items-center justify-center flex-shrink-0">
-                <Lightbulb className="w-4 h-4 text-white dark:text-zinc-950" />
-              </div>
-              <div className="flex-1 min-w-0 pt-1">
-                <ThinkingBlock steps={[]} isActive />
-              </div>
+              <ThinkingBlock steps={[]} isActive intent="plan" />
             </motion.div>
           </div>
         </motion.div>

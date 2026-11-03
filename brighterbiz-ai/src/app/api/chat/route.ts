@@ -67,7 +67,7 @@ export async function POST(request: Request) {
       hasToolCall('presentRecommendations'),
       isStepCount(6),
     ],
-    maxOutputTokens: 4000,
+    maxOutputTokens: 8000,
   });
 
   return createUIMessageStreamResponse({

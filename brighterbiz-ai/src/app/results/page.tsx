@@ -4,7 +4,6 @@ import { useState, useEffect, useMemo, useRef, useCallback, Suspense } from 'rea
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
-import { Button } from '@/components/ui/button';
 import FloatingConnectButton from '@/components/FloatingConnectButton';
 import ConsultationModal from '@/components/ConsultationModal';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -15,7 +14,7 @@ import { countUserTurns, MAX_USER_TURNS } from '@/lib/chat-limits';
 import type { ChatUIMessage } from '@/lib/chat-tools';
 import { getCurrentPlan } from '@/lib/chat-plan';
 import type { BusinessFormData } from '@/lib/recommendations';
-import { ArrowLeft, Lightbulb } from 'lucide-react';
+import { Lightbulb } from 'lucide-react';
 
 function parseFormData(raw: string | null): BusinessFormData | undefined {
   if (!raw) return undefined;
@@ -80,7 +79,10 @@ function ResultsContent() {
     }
   };
 
-  const { recommendations, replacedTitles } = useMemo(() => getCurrentPlan(messages), [messages]);
+  const { recommendations, replacedTitles, planToolCallId } = useMemo(
+    () => getCurrentPlan(messages),
+    [messages]
+  );
   const askedForDetails = messages.some((message) =>
     message.parts.some(
       (part) => part.type === 'tool-askForDetails' && part.state === 'output-available'
@@ -102,8 +104,10 @@ function ResultsContent() {
       },
       canSend,
       replacedTitles,
+      plan: recommendations,
+      planToolCallId,
     }),
-    [sendMessage, canSend, replacedTitles]
+    [sendMessage, canSend, replacedTitles, recommendations, planToolCallId]
   );
   const userCaption = formData
     ? `${formData.businessName} · ${formData.businessType} · detailed profile`
@@ -111,36 +115,31 @@ function ResultsContent() {
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-secondary">
-      <header className="z-50 shrink-0 px-4 pt-4">
-        <div className="max-w-5xl mx-auto">
-          <div className="bg-primary/90 backdrop-blur-lg border border-primary rounded-full surface-nav px-5 sm:px-6">
-            <div className="flex justify-between items-center py-2">
-              <button
-                type="button"
-                onClick={() => router.push('/')}
-                className="flex items-center gap-2.5 cursor-pointer active:scale-[0.97] transition-transform duration-160"
-                aria-label="BrighterBiz.ai — home"
-              >
-                <div className="w-8 h-8 bg-zinc-950 dark:bg-zinc-100 rounded-full flex items-center justify-center">
-                  <Lightbulb className="w-4 h-4 text-white dark:text-zinc-950" />
-                </div>
-                <span className="text-base font-semibold text-primary tracking-[-0.01em]">
-                  BrighterBiz.ai
-                </span>
-              </button>
-              <div className="flex items-center gap-2">
-                <ThemeToggle />
-                <Button
-                  onClick={() => router.push('/')}
-                  variant="primary"
-                  size="sm"
-                  className="rounded-full"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                  New Search
-                </Button>
-              </div>
-            </div>
+      <header className="z-50 shrink-0 border-b border-zinc-200/80 bg-paper dark:border-zinc-800">
+        <div className="relative flex h-[72px] w-full items-center px-5 sm:px-8 lg:px-10">
+          <button
+            type="button"
+            onClick={() => router.push('/')}
+            className="relative z-10 flex cursor-pointer items-center gap-2.5 active:scale-[0.98] transition-transform duration-160"
+            aria-label="BrighterBiz.ai — home"
+          >
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary bg-zinc-950 dark:bg-zinc-100">
+              <Lightbulb className="size-[18px] text-white dark:text-black" />
+            </span>
+            <span className="text-[1.15rem] font-semibold tracking-tight text-primary">
+              BrighterBiz.ai
+            </span>
+          </button>
+
+          <div className="relative z-10 ml-auto flex items-center gap-4">
+            <ThemeToggle />
+            <button
+              type="button"
+              onClick={() => router.push('/')}
+              className="inline-flex h-9 cursor-pointer items-center rounded-full bg-zinc-950 px-4 text-[14px] font-medium tracking-[-0.01em] text-white transition-colors duration-160 hover:bg-zinc-800 active:scale-[0.98] dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+            >
+              New Search
+            </button>
           </div>
         </div>
       </header>

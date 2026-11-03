@@ -7,12 +7,12 @@ import { Lightbulb, ArrowUpRight, ChevronUp, Mail, Linkedin, Twitter } from 'luc
 const footerLinks = {
   product: [
     { label: 'AI Recommendations', href: '#hero' },
-    { label: 'Examples', href: '#examples' },
+    { label: 'Results', href: '#results' },
     { label: 'FAQ', href: '#faq' },
   ],
   resources: [
     { label: 'How It Works', href: '#how-it-works' },
-    { label: 'Small Business Guide', href: '#examples' },
+    { label: 'Small Business Guide', href: '#results' },
     { label: 'Privacy Policy', href: '#' },
     { label: 'Terms of Service', href: '#' },
   ],
@@ -43,10 +43,7 @@ export default function Footer() {
 
   return (
     <footer ref={ref} className="relative overflow-hidden">
-      {/* Accent gradient bar */}
-      <div className="h-px w-full bg-gradient-to-r from-transparent via-[rgb(var(--color-accent)/0.45)] to-transparent" />
-
-      <div className="bg-secondary">
+      <div>
         {/* Decorative background grain */}
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.015] dark:opacity-[0.03]"
@@ -72,12 +69,12 @@ export default function Footer() {
                 <div className="w-9 h-9 bg-zinc-950 dark:bg-zinc-100 rounded-xl flex items-center justify-center border border-primary transition-transform duration-200 group-hover:scale-[1.03]">
                   <Lightbulb className="w-[18px] h-[18px] text-white dark:text-black" />
                 </div>
-                <span className="text-[1.15rem] font-bold text-primary font-display tracking-tight">
+                <span className="text-[1.15rem] font-semibold text-primary tracking-tight">
                   BrighterBiz.ai
                 </span>
               </button>
-              <p className="text-secondary text-[0.9rem] leading-relaxed max-w-xs mb-6">
-                Free, personalized AI recommendations that help small businesses work smarter. No signup, no credit card.
+              <p className="text-tertiary text-sm leading-relaxed max-w-[28ch] mb-6">
+                A plan from one sentence about the business.
               </p>
               {/* Social icons */}
               <div className="flex items-center gap-3">
@@ -96,7 +93,7 @@ export default function Footer() {
 
             {/* Link columns */}
             <motion.div variants={fadeUp} className="md:col-span-3 lg:col-span-3 lg:col-start-6">
-              <h4 className="text-xs font-semibold uppercase tracking-[0.12em] text-tertiary mb-4 font-display">
+              <h4 className="text-xs font-semibold uppercase tracking-[0.12em] text-tertiary mb-4">
                 Product
               </h4>
               <ul className="space-y-2.5">
@@ -115,7 +112,7 @@ export default function Footer() {
             </motion.div>
 
             <motion.div variants={fadeUp} className="md:col-span-3 lg:col-span-3">
-              <h4 className="text-xs font-semibold uppercase tracking-[0.12em] text-tertiary mb-4 font-display">
+              <h4 className="text-xs font-semibold uppercase tracking-[0.12em] text-tertiary mb-4">
                 Resources
               </h4>
               <ul className="space-y-2.5">

@@ -4,15 +4,18 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 
@@ -112,179 +115,145 @@ export default function HomePageConsultationModal({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-hidden flex flex-col p-0 rounded-2xl">
-        {/* Sticky Header */}
-        <div className="sticky top-0 z-10 bg-elevated border-b border-primary px-6 py-4 rounded-t-2xl">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-semibold text-primary">
-              Schedule Your Free Consultation
-            </DialogTitle>
-            <DialogDescription className="text-sm text-secondary mt-1">
-              Get personalized help implementing AI in your business
-            </DialogDescription>
-          </DialogHeader>
-        </div>
-
+    <Sheet
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <SheetContent side="right" className="sm:max-w-md">
         {showSuccess ? (
-          <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
-            <div className="w-16 h-16 bg-success-bg rounded-full flex items-center justify-center mb-4">
-              <CheckCircle2 className="w-8 h-8 text-accent-success" />
+          <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
+            <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-success-bg">
+              <CheckCircle2 className="size-8 text-accent-success" />
             </div>
-            <h3 className="text-2xl font-semibold text-primary mb-3">
-              Thanks! We'll Be In Touch Soon
+            <h3 className="mb-3 text-2xl font-semibold text-primary">
+              Thanks! We&apos;ll Be In Touch Soon
             </h3>
-            <p className="text-secondary max-w-md leading-relaxed">
-              We've received your consultation request and will reach out within 24-48 hours.
+            <p className="max-w-md leading-relaxed text-secondary">
+              We&apos;ve received your consultation request and will reach out within 24-48 hours.
             </p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1 min-h-0">
-            {/* Scrollable Form Content */}
-            <div className="flex-1 overflow-y-auto px-6 py-6 space-y-6">
-            {/* Contact Information */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-primary">Contact Information</h3>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="firstName" className="block text-sm font-medium text-secondary mb-2">
-                    First Name <span className="text-accent-error">*</span>
-                  </label>
-                  <Input
-                    id="firstName"
-                    {...register('firstName')}
-                    className="bg-tertiary border-primary"
-                    placeholder="John"
-                    aria-invalid={!!errors.firstName}
-                    aria-describedby={errors.firstName ? 'firstName-error' : undefined}
-                  />
-                  {errors.firstName && (
-                    <p id="firstName-error" role="alert" className="text-accent-error text-xs mt-2">
-                      {errors.firstName.message}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <label htmlFor="lastName" className="block text-sm font-medium text-secondary mb-2">
-                    Last Name <span className="text-accent-error">*</span>
-                  </label>
-                  <Input
-                    id="lastName"
-                    {...register('lastName')}
-                    className="bg-tertiary border-primary"
-                    placeholder="Doe"
-                    aria-invalid={!!errors.lastName}
-                    aria-describedby={errors.lastName ? 'lastName-error' : undefined}
-                  />
-                  {errors.lastName && (
-                    <p id="lastName-error" role="alert" className="text-accent-error text-xs mt-2">
-                      {errors.lastName.message}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="email" className="block text-sm font-medium text-secondary mb-2">
-                  Email Address <span className="text-accent-error">*</span>
-                </label>
+          <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
+            <SheetHeader>
+              <SheetTitle>Schedule your free consultation</SheetTitle>
+              <SheetDescription>
+                Tell us how to reach you. We&apos;ll follow up about the gaps and what to set up first.
+              </SheetDescription>
+            </SheetHeader>
+            <div className="grid flex-1 auto-rows-min gap-6 overflow-y-auto px-4">
+              <div className="grid gap-3">
+                <Label htmlFor="sheet-first-name">
+                  First name <span className="text-accent-error">*</span>
+                </Label>
                 <Input
-                  id="email"
+                  id="sheet-first-name"
+                  {...register('firstName')}
+                  className="border-primary bg-tertiary"
+                  placeholder="John"
+                  aria-invalid={!!errors.firstName}
+                  aria-describedby={errors.firstName ? 'firstName-error' : undefined}
+                />
+                {errors.firstName && (
+                  <p id="firstName-error" role="alert" className="text-xs text-accent-error">
+                    {errors.firstName.message}
+                  </p>
+                )}
+              </div>
+              <div className="grid gap-3">
+                <Label htmlFor="sheet-last-name">
+                  Last name <span className="text-accent-error">*</span>
+                </Label>
+                <Input
+                  id="sheet-last-name"
+                  {...register('lastName')}
+                  className="border-primary bg-tertiary"
+                  placeholder="Doe"
+                  aria-invalid={!!errors.lastName}
+                  aria-describedby={errors.lastName ? 'lastName-error' : undefined}
+                />
+                {errors.lastName && (
+                  <p id="lastName-error" role="alert" className="text-xs text-accent-error">
+                    {errors.lastName.message}
+                  </p>
+                )}
+              </div>
+              <div className="grid gap-3">
+                <Label htmlFor="sheet-email">
+                  Email <span className="text-accent-error">*</span>
+                </Label>
+                <Input
+                  id="sheet-email"
                   type="email"
                   {...register('email')}
-                  className="bg-tertiary border-primary"
+                  className="border-primary bg-tertiary"
                   placeholder="john@example.com"
                   aria-invalid={!!errors.email}
                   aria-describedby={errors.email ? 'email-error' : undefined}
                 />
                 {errors.email && (
-                  <p id="email-error" role="alert" className="text-accent-error text-xs mt-2">
+                  <p id="email-error" role="alert" className="text-xs text-accent-error">
                     {errors.email.message}
                   </p>
                 )}
               </div>
-
-              <div>
-                <label htmlFor="phone" className="block text-sm font-medium text-secondary mb-2">
-                  Phone Number
-                  <span className="text-tertiary font-normal"> (optional)</span>
-                </label>
+              <div className="grid gap-3">
+                <Label htmlFor="sheet-phone">
+                  Phone <span className="font-normal text-tertiary">(optional)</span>
+                </Label>
                 <Input
-                  id="phone"
+                  id="sheet-phone"
                   type="tel"
                   {...register('phone')}
-                  className="bg-tertiary border-primary"
+                  className="border-primary bg-tertiary"
                   placeholder="+1 (555) 123-4567"
                 />
               </div>
-            </div>
-
-            {/* Business Information */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-primary">Business Information</h3>
-
-              <div>
-                <label htmlFor="businessName" className="block text-sm font-medium text-secondary mb-2">
-                  Business Name
-                  <span className="text-tertiary font-normal"> (optional)</span>
-                </label>
+              <div className="grid gap-3">
+                <Label htmlFor="sheet-business">
+                  Business name <span className="font-normal text-tertiary">(optional)</span>
+                </Label>
                 <Input
-                  id="businessName"
+                  id="sheet-business"
                   {...register('businessName')}
-                  className="bg-tertiary border-primary"
+                  className="border-primary bg-tertiary"
                   placeholder="Acme Inc."
                 />
               </div>
-
-              <div>
-                <label htmlFor="message" className="block text-sm font-medium text-secondary mb-2">
-                  Tell us about your business or what you'd like help with
-                </label>
+              <div className="grid gap-3">
+                <Label htmlFor="sheet-message">What would you like help with?</Label>
                 <Textarea
-                  id="message"
+                  id="sheet-message"
                   {...register('message')}
-                  className="bg-tertiary border-primary min-h-[100px] resize-none"
+                  className="min-h-[100px] resize-none border-primary bg-tertiary"
                   placeholder="Describe your business and what you'd like to learn about..."
                 />
               </div>
             </div>
-            </div>
-
-            {/* Sticky Footer */}
-            <div className="sticky bottom-0 z-10 bg-elevated border-t border-primary px-6 py-4 rounded-b-2xl">
-              <p className="text-xs text-secondary mb-3">
+            <SheetFooter>
+              <p className="text-xs text-secondary">
                 We respect your privacy. Your information is only used to prepare for our consultation.
               </p>
-              <div className="flex items-center justify-end gap-3">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={onClose}
-                  disabled={isSubmitting}
-                >
-                  Cancel
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    Submitting...
+                  </>
+                ) : (
+                  'Schedule consultation'
+                )}
+              </Button>
+              <SheetClose asChild>
+                <Button type="button" variant="outline" disabled={isSubmitting}>
+                  Close
                 </Button>
-                <Button
-                  type="submit"
-                  disabled={isSubmitting}
-                  variant="primary"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Submitting...
-                    </>
-                  ) : (
-                    'Schedule Consultation'
-                  )}
-                </Button>
-              </div>
-            </div>
+              </SheetClose>
+            </SheetFooter>
           </form>
         )}
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   );
 }

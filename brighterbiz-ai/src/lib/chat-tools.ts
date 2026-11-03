@@ -1,7 +1,11 @@
 import { tool, type InferUITools, type UIDataTypes, type UIMessage } from 'ai';
 import { z } from 'zod';
 import { searchBusiness } from './business-search';
-import { recommendationSchema } from './recommendations';
+import {
+  recommendationSchema,
+  websiteOpportunitySchema,
+  withAiTitle,
+} from './recommendations';
 
 export function createChatTools() {
   let didSearch = false;
@@ -11,7 +15,11 @@ export function createChatTools() {
     description:
       'Share 2-5 short, business-specific observations before recommending anything. Shown to the user as your thinking.',
     inputSchema: z.object({
-      steps: z.array(z.string()).describe('Short observations, each under 15 words'),
+      steps: z
+        .array(z.string().max(120))
+        .min(2)
+        .max(5)
+        .describe('Short observations, each under 15 words'),
     }),
     execute: async ({ steps }) => ({ stepCount: steps.length }),
   }),
@@ -21,6 +29,7 @@ export function createChatTools() {
     inputSchema: z.object({
       question: z
         .string()
+        .max(180)
         .describe('One question asking for the business name, city, and website if they have one'),
     }),
     execute: async ({ question }) => ({ question }),
@@ -63,20 +72,58 @@ export function createChatTools() {
   }),
   presentRecommendations: tool({
     description:
-      'Present AI recommendations to the user as interactive cards. Use 4 for a new plan, or 1 when replacing a recommendation the user said is not a fit.',
+      'Present AI recommendations as cards, then a summary table. Use 5-7 distinct AI recommendations for a new plan, or 1 when replacing a recommendation the user said is not a fit. Every title names an AI capability.',
     inputSchema: z.object({
       replacesTitle: z
         .string()
         .optional()
         .describe('Only when swapping: the exact title of the recommendation being replaced'),
-      intro: z.string().describe('One sentence introducing the recommendations'),
+      intro: z
+        .string()
+        .describe('One sentence when swapping. For a new plan, set this to "." because the app writes the header.'),
+      businessName: z
+        .string()
+        .max(80)
+        .optional()
+        .describe(
+          'Business name for the header "Our top [count] AI opportunities for [business name]". Required on a new plan.'
+        ),
+      websiteOpportunity: websiteOpportunitySchema
+        .optional()
+        .describe(
+          'Required on a new plan. One AI feature to add to the website or offering. Omit when swapping.'
+        ),
       recommendations: z
         .array(recommendationSchema)
-        .describe('4 recommendations for a new plan, or exactly 1 replacement when swapping'),
+        .min(1)
+        .max(7)
+        .describe('5-7 distinct AI recommendations for a new plan, or exactly 1 replacement when swapping'),
     }),
-    execute: async ({ recommendations }) => ({
-      recommendations: recommendations.slice(0, 4),
-    }),
+    execute: async ({ recommendations, replacesTitle, businessName, websiteOpportunity }) => {
+      const isSwap = Boolean(replacesTitle?.trim());
+      const hasValidCount = isSwap
+        ? recommendations.length === 1
+        : recommendations.length >= 5 && recommendations.length <= 7;
+      if (!hasValidCount) {
+        throw new Error(
+          `Expected ${isSwap ? '1 replacement' : '5-7 recommendations'}, received ${recommendations.length}.`
+        );
+      }
+      return {
+        recommendations: recommendations.map((recommendation) => ({
+          ...recommendation,
+          title: withAiTitle(recommendation.title),
+        })),
+        businessName: businessName?.trim() || undefined,
+        websiteOpportunity:
+          !isSwap && websiteOpportunity?.title && websiteOpportunity.description
+            ? {
+                title: withAiTitle(websiteOpportunity.title),
+                description: websiteOpportunity.description.trim(),
+              }
+            : undefined,
+      };
+    },
   }),
   };
 }

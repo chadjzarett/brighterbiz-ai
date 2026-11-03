@@ -1,12 +1,14 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from 'react';
 
 type Theme = 'light' | 'dark' | 'system';
 
 interface ThemeContextType {
   theme: Theme;
   setTheme: (theme: Theme) => void;
+  /** Apply theme to the DOM in the same frame, so a view-transition snapshot sees the new colors. */
+  commitTheme: (theme: Theme) => void;
   resolvedTheme: 'light' | 'dark';
 }
 
@@ -61,6 +63,22 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('theme', theme);
   }, [theme, mounted]);
 
+  const commitTheme = useCallback((next: Theme) => {
+    const root = document.documentElement;
+    const resolved: 'light' | 'dark' =
+      next === 'system'
+        ? window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark'
+          : 'light'
+        : next;
+
+    root.classList.remove('light', 'dark');
+    root.classList.add(resolved);
+    localStorage.setItem('theme', next);
+    setTheme(next);
+    setResolvedTheme(resolved);
+  }, []);
+
   // Listen for system theme changes
   useEffect(() => {
     if (!mounted) return;
@@ -82,7 +100,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   // Always provide context, even before mounted
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, resolvedTheme }}>
+    <ThemeContext.Provider value={{ theme, setTheme, commitTheme, resolvedTheme }}>
       {children}
     </ThemeContext.Provider>
   );

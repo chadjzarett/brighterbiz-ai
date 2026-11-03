@@ -1,384 +1,304 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import {
-  ArrowRight,
-  ArrowUp,
-  BarChart3,
-  CalendarCheck,
-  Check,
-  Clock,
-  Lightbulb,
-  Share2,
-} from 'lucide-react';
+import { useRef } from 'react';
+import { useReducedMotion } from 'framer-motion';
+import { gsap } from 'gsap';
+import { useGSAP } from '@gsap/react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowUp } from 'lucide-react';
+import { getCategoryClass } from '@/lib/recommendations';
 
-const CYCLE_MS = 8000;
-const PLAY_MS = 3200;
-const FADE_START_MS = 7000;
-
-const BAKERY =
-  'I own a neighborhood bakery in Portland. Slow days waste dough, and I never have time to post.';
-const SAMPLE_NAME = 'Maya Chen';
-const SAMPLE_EMAIL = 'maya@bakery.com';
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const steps = [
   {
     n: '01',
-    title: 'Describe your business',
-    description: 'Plain English. What you do, and what eats your time. One sentence is enough.',
-    frame: 'composer' as const,
+    title: 'Describe the business',
+    description: 'Tell us who you are and what you do, and the work you want off your plate. One sentence is enough.',
   },
   {
     n: '02',
-    title: 'See the gaps, then the ideas',
+    title: 'See what to build',
     description:
-      'A short look at what\u2019s already public, then four ideas for that business, with hours back and a savings estimate.',
-    frame: 'plan' as const,
+      'What’s already public, then four ideas we can build, with hours back and a savings estimate.',
   },
   {
     n: '03',
-    title: 'Request a follow-up',
-    description: 'When you want it set up, leave your name and email. We\u2019ll follow up to find a time.',
-    frame: 'consult' as const,
+    title: 'Get it built',
+    description: 'Contact us to get the build started, start saving time and money.',
   },
 ];
 
-type DemoFrame = {
-  typed: number;
-  sendSettled: boolean;
-  showLookup: boolean;
-  showFindings: boolean;
-  cards: 0 | 1 | 2;
-  showBar: boolean;
-  showForm: boolean;
-  name: number;
-  email: number;
-  sent: boolean;
-  confirmed: boolean;
-  opacity: number;
-};
+const ideas = [
+  {
+    index: '1',
+    title: 'Morning-rush order taking',
+    category: 'Customer Service',
+    lead: true,
+    description: 'Text-based chatbot that can take customer orders during the morning rush.',
+    example: 'About 4 hrs a week · About $300 a month',
+    actions: true,
+  },
+  {
+    index: '2',
+    title: 'The usual, ready to repeat',
+    category: 'Sales',
+    lead: false,
+    description: 'A note when a regular is due for their usual order.',
+    example: 'About 2 hrs a week · A few extra weekday visits',
+    actions: false,
+  },
+];
 
-function sliceCount(text: string, start: number, end: number, t: number) {
-  if (t <= start) return 0;
-  if (t >= end) return text.length;
-  return Math.floor(((t - start) / (end - start)) * text.length);
-}
-
-function frameAt(ms: number): DemoFrame {
-  const t = ((ms % CYCLE_MS) + CYCLE_MS) % CYCLE_MS;
-  const play = Math.min(t, PLAY_MS);
-  const opacity = t <= FADE_START_MS ? 1 : Math.max(0, 1 - (t - FADE_START_MS) / (CYCLE_MS - FADE_START_MS));
-
-  return {
-    typed: sliceCount(BAKERY, 180, 2500, play),
-    sendSettled: play >= 2680,
-    showLookup: play >= 80 && play < 780,
-    showFindings: play >= 780,
-    cards: play >= 2300 ? 2 : play >= 1600 ? 1 : 0,
-    showBar: play >= 40,
-    showForm: play >= 900,
-    name: sliceCount(SAMPLE_NAME, 980, 1680, play),
-    email: sliceCount(SAMPLE_EMAIL, 1680, 2620, play),
-    sent: play >= 2860,
-    confirmed: play >= 3040,
-    opacity,
-  };
-}
-
-const FINISHED = frameAt(PLAY_MS);
-
-function sameFrame(a: DemoFrame, b: DemoFrame) {
+function PhoneStatus() {
   return (
-    a.typed === b.typed &&
-    a.sendSettled === b.sendSettled &&
-    a.showLookup === b.showLookup &&
-    a.showFindings === b.showFindings &&
-    a.cards === b.cards &&
-    a.showBar === b.showBar &&
-    a.showForm === b.showForm &&
-    a.name === b.name &&
-    a.email === b.email &&
-    a.sent === b.sent &&
-    a.confirmed === b.confirmed &&
-    Math.abs(a.opacity - b.opacity) < 0.04
+    <div className="relative h-[3.35rem] shrink-0">
+      <div className="absolute left-1/2 top-[0.7rem] z-10 flex h-[1.65rem] w-[5.6rem] -translate-x-1/2 items-center justify-end rounded-full bg-black pr-[0.55rem]">
+        <span className="size-[7px] rounded-full bg-[#0c1220] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16)]" />
+      </div>
+      <div className="absolute inset-x-0 top-[0.95rem] grid grid-cols-[1fr_5.6rem_1fr] items-center px-4">
+        <span className="text-[13px] font-semibold leading-none tracking-[-0.02em] text-primary">9:41</span>
+        <span />
+        <div className="flex items-center justify-end gap-[3px] text-primary" aria-hidden="true">
+          <svg width="15" height="11" viewBox="0 0 17 12" fill="currentColor">
+            <rect x="0" y="7.5" width="3" height="4.5" rx="0.6" />
+            <rect x="4.5" y="5" width="3" height="7" rx="0.6" />
+            <rect x="9" y="2.4" width="3" height="9.6" rx="0.6" />
+            <rect x="13.5" y="0" width="3" height="12" rx="0.6" />
+          </svg>
+          <svg width="14" height="11" viewBox="0 0 16 12" fill="none">
+            <path d="M1.2 4.4a9 9 0 0 1 13.6 0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            <path d="M3.6 6.8a5.6 5.6 0 0 1 8.8 0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            <circle cx="8" cy="9.7" r="1.05" fill="currentColor" />
+          </svg>
+          <svg width="22" height="11" viewBox="0 0 25 12" fill="none">
+            <rect x="0.6" y="0.6" width="21" height="10.8" rx="2.6" stroke="currentColor" strokeWidth="1.2" />
+            <rect x="2.1" y="2.1" width="16.4" height="7.8" rx="1.3" fill="currentColor" />
+            <path d="M23 4.1v3.8a2 2 0 0 0 0-3.8Z" fill="currentColor" />
+          </svg>
+        </div>
+      </div>
+    </div>
   );
 }
 
-function usePrefersReducedMotion() {
-  const [prefers, setPrefers] = useState(false);
-
-  useEffect(() => {
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setPrefers(media.matches);
-    update();
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
-  }, []);
-
-  return prefers;
-}
-
-function useDemoClock(reduceMotion: boolean) {
+function ChatPreview() {
   const rootRef = useRef<HTMLDivElement>(null);
-  const [frame, setFrame] = useState<DemoFrame>(reduceMotion ? FINISHED : frameAt(0));
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
 
-  useEffect(() => {
-    if (reduceMotion) {
-      setFrame(FINISHED);
-      return;
-    }
+  useGSAP(
+    () => {
+      const viewport = viewportRef.current;
+      const track = trackRef.current;
+      if (!viewport || !track || reduceMotion) return;
 
-    const node = rootRef.current;
-    if (!node) return;
+      const scrollPosition = (progress: number) => {
+        const distance = Math.min(0, viewport.clientHeight - track.scrollHeight - 10);
+        return distance * progress;
+      };
 
-    const rect = node.getBoundingClientRect();
-    let inView = rect.top < window.innerHeight && rect.bottom > 0;
-    let elapsed = 0;
-    let last: number | null = null;
-    let raf = 0;
-    let current = frameAt(0);
+      gsap.set('.chat-demo-follow-up', { autoAlpha: 0, y: 12 });
 
-    const tick = (now: number) => {
-      raf = requestAnimationFrame(tick);
-      if (!inView || document.visibilityState === 'hidden') {
-        last = null;
-        return;
-      }
-      if (last == null) {
-        last = now;
-        return;
-      }
-      elapsed = (elapsed + (now - last)) % CYCLE_MS;
-      last = now;
-      const next = frameAt(elapsed);
-      if (!sameFrame(current, next)) {
-        current = next;
-        setFrame(next);
-      }
-    };
+      const timeline = gsap.timeline({
+        paused: true,
+        repeat: -1,
+        repeatDelay: 0.8,
+        repeatRefresh: true,
+        defaults: { ease: 'power2.inOut' },
+      });
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        inView = entry.isIntersecting;
-      },
-      { threshold: 0.25 }
-    );
-    observer.observe(node);
-    raf = requestAnimationFrame(tick);
+      timeline
+        .to({}, { duration: 1.8 })
+        .to(track, { y: () => scrollPosition(0.42), duration: 1.7 })
+        .to({}, { duration: 1.15 })
+        .to(track, { y: () => scrollPosition(0.76), duration: 1.55 })
+        .to(
+          '.chat-demo-follow-up',
+          { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.32, ease: 'power3.out' },
+          '-=0.65',
+        )
+        .to({}, { duration: 1.15 })
+        .to(track, { y: () => scrollPosition(1), duration: 1.45 })
+        .to({}, { duration: 2.2 })
+        .to(track, { autoAlpha: 0, duration: 0.32, ease: 'power2.in' })
+        .set(track, { y: 0 })
+        .set('.chat-demo-follow-up', { autoAlpha: 0, y: 12 })
+        .to(track, { autoAlpha: 1, duration: 0.46, ease: 'power2.out' });
 
-    return () => {
-      cancelAnimationFrame(raf);
-      observer.disconnect();
-    };
-  }, [reduceMotion]);
+      const trigger = ScrollTrigger.create({
+        trigger: rootRef.current,
+        start: 'top 82%',
+        end: 'bottom 12%',
+        onEnter: () => timeline.play(),
+        onEnterBack: () => timeline.play(),
+        onLeave: () => timeline.pause(),
+        onLeaveBack: () => timeline.pause(),
+      });
 
-  return { rootRef, frame: reduceMotion ? FINISHED : frame };
-}
-
-export function HowItWorks() {
-  const reduceMotion = usePrefersReducedMotion();
-  const { rootRef, frame } = useDemoClock(reduceMotion);
+      return () => {
+        trigger.kill();
+        timeline.kill();
+      };
+    },
+    { scope: rootRef, dependencies: [reduceMotion] },
+  );
 
   return (
-    <div ref={rootRef}>
-      <div className="grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-6 lg:gap-8">
-        {steps.map((step) => (
-          <div key={step.n}>
-            <div
-              aria-hidden="true"
-              className="mb-6 h-[16.5rem] overflow-hidden rounded-xl border border-primary bg-primary p-3 sm:p-3.5 shadow-[var(--highlight-hairline),var(--elevate-lg)]"
-              style={{ opacity: frame.opacity }}
-            >
-              {step.frame === 'composer' && <ComposerFrame frame={frame} />}
-              {step.frame === 'plan' && <PlanFrame frame={frame} />}
-              {step.frame === 'consult' && <ConsultFrame frame={frame} />}
+    <div
+      ref={rootRef}
+      aria-hidden="true"
+      className="pointer-events-none relative aspect-[71.6/147.6] w-[min(100%,18.75rem)] lg:h-[min(46rem,calc(100dvh-9.25rem))] lg:w-auto"
+    >
+      <span className="absolute top-[16%] -left-[2px] h-[1.15rem] w-[3px] rounded-l-[2px] bg-[#6b6b70]" />
+      <span className="absolute top-[22%] -left-[2px] h-[2.15rem] w-[3px] rounded-l-[2px] bg-[#6b6b70]" />
+      <span className="absolute top-[29%] -left-[2px] h-[2.15rem] w-[3px] rounded-l-[2px] bg-[#6b6b70]" />
+      <span className="absolute top-[23%] -right-[2px] h-[3.35rem] w-[3px] rounded-r-[2px] bg-[#6b6b70]" />
+
+      <div className="h-full rounded-[2.65rem] bg-[linear-gradient(160deg,#6a6a6e_0%,#2a2a2e_12%,#0c0c0e_42%,#1c1c1f_78%,#3a3a3e_100%)] p-px shadow-[0_24px_40px_-24px_rgb(0_0_0/0.55)]">
+        <div className="h-full rounded-[2.6rem] bg-black p-[0.55rem]">
+          <div className="relative flex h-full flex-col overflow-hidden rounded-[2.05rem] bg-white dark:bg-[rgb(28_26_24)]">
+            <PhoneStatus />
+
+            <div ref={viewportRef} className="min-h-0 flex-1 overflow-hidden px-3.5 pt-1">
+              <div ref={trackRef} className="space-y-3 will-change-transform">
+                <div className="flex justify-end">
+                  <div className="user-bubble max-w-[92%] rounded-2xl px-3 py-2 text-[12.5px] leading-relaxed text-primary">
+                    I own a neighborhood coffee shop in downtown San Francisco.
+                  </div>
+                </div>
+
+                <div className="space-y-2 text-[12.5px] leading-relaxed">
+                  <p className="text-primary">A neighborhood coffee shop with posted hours and a public menu.</p>
+                  <p className="text-secondary">
+                    <span className="font-medium text-primary">Already in place. </span>
+                    Posted hours, a menu, and a Google listing.
+                  </p>
+                  <p className="text-secondary">
+                    <span className="font-medium text-primary">Missing. </span>
+                    A reply when someone calls during the morning rush.
+                  </p>
+                </div>
+
+                <div>
+                  <h3 className="font-display text-[14px] font-semibold leading-snug tracking-[-0.02em] text-primary">
+                    Here are practical ways this business can get time back.
+                  </h3>
+                  <div className="mt-2 divide-y divide-[rgb(24_24_27/0.08)] dark:divide-white/10">
+                    {ideas.map((idea) => (
+                      <article key={idea.index} className="py-2.5 first:pt-1.5">
+                        <div className="flex items-start gap-2.5">
+                          <span className="w-3.5 shrink-0 pt-0.5 text-[12px] font-medium tabular-nums text-tertiary">
+                            {idea.index}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="font-display text-[13px] font-semibold leading-snug tracking-[-0.015em] text-primary">
+                                {idea.title}
+                              </p>
+                              {idea.lead ? (
+                                <span className="shrink-0 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-medium text-emerald-800 dark:text-emerald-300">
+                                  Start here
+                                </span>
+                              ) : (
+                                <span
+                                  className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-medium ${getCategoryClass(idea.category)}`}
+                                >
+                                  {idea.category}
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-1 text-[12px] leading-relaxed text-secondary">{idea.description}</p>
+                            <p className="mt-1 text-[11px] italic leading-relaxed text-secondary">
+                              Example: {idea.example}
+                            </p>
+                            {idea.actions && (
+                              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-2">
+                                {['More info', 'Contact us', 'Swap'].map((label) => (
+                                  <span key={label} className="text-[11px] font-medium text-secondary">
+                                    {label}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="chat-demo-follow-up flex justify-end pt-1">
+                  <div className="user-bubble max-w-[86%] rounded-2xl px-3 py-2 text-[12.5px] leading-relaxed text-primary">
+                    How much time could the first idea save?
+                  </div>
+                </div>
+
+                <div className="chat-demo-follow-up space-y-2 pb-2 text-[12.5px] leading-relaxed">
+                  <p className="text-primary">
+                    About <span className="font-semibold">4 hours each week</span> during the morning rush.
+                  </p>
+                  <p className="text-secondary">
+                    That is roughly $300 a month in recovered staff time, before any additional orders.
+                  </p>
+                  <div className="mt-3 rounded-2xl border border-black/[0.08] p-3 dark:border-white/10">
+                    <p className="font-medium text-primary">Want help setting it up?</p>
+                    <p className="mt-1 text-[11.5px] text-secondary">
+                      Talk through the build with us. The consultation is free.
+                    </p>
+                    <p className="mt-2 text-[11px] font-medium text-primary">Contact us</p>
+                  </div>
+                </div>
+              </div>
             </div>
-            <p className="text-xs tabular-nums text-tertiary mb-2">{step.n}</p>
-            <h3 className="text-base sm:text-[1.05rem] font-semibold text-primary mb-2 font-display tracking-[-0.02em] leading-snug">
-              {step.title}
-            </h3>
-            <p className="text-secondary text-sm leading-relaxed">{step.description}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
 
-function ComposerFrame({ frame }: { frame: DemoFrame }) {
-  const typed = BAKERY.slice(0, frame.typed);
-  const writing = frame.typed > 0 && frame.typed < BAKERY.length;
-
-  return (
-    <div className="h-full flex flex-col">
-      <div className="flex items-start gap-2 px-0.5">
-        <span className="w-6 h-6 rounded-full bg-zinc-950 dark:bg-zinc-100 flex items-center justify-center shrink-0">
-          <Lightbulb className="w-3 h-3 text-white dark:text-zinc-950" aria-hidden="true" />
-        </span>
-        <p className="pt-0.5 text-[13px] font-medium leading-snug text-primary">
-          What&apos;s your business?
-        </p>
-      </div>
-      <div className="mt-auto surface-card rounded-[22px] flex items-end gap-1.5 pl-3.5 pr-1.5 py-1.5">
-        <p className="flex-1 min-w-0 py-1.5 text-[13px] leading-5 text-primary">
-          {typed ? (
-            typed
-          ) : (
-            <span className="text-tertiary">Describe your business…</span>
-          )}
-          {writing && (
-            <span className="inline-block w-px h-[1em] ml-0.5 align-[-2px] bg-primary status-pulse" />
-          )}
-        </p>
-        <span
-          className={`mb-0.5 inline-flex items-center justify-center w-8 h-8 rounded-full shrink-0 bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 transition-[transform,opacity] duration-200 ${
-            frame.sendSettled ? 'scale-100 opacity-100' : 'scale-95 opacity-30'
-          }`}
-        >
-          <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function PlanFrame({ frame }: { frame: DemoFrame }) {
-  return (
-    <div className="h-full flex flex-col gap-2.5 overflow-hidden">
-      {frame.showLookup && (
-        <p className="text-xs font-medium text-shimmer">Looking up the business.</p>
-      )}
-      {frame.showFindings && (
-        <div>
-          <p className="text-[12px] text-primary leading-snug">
-            A neighborhood bakery with a public menu and weekend hours.
-          </p>
-          <p className="mt-1.5 text-[11px] text-secondary leading-snug">
-            <span className="font-medium text-primary">Already in place. </span>
-            A menu and posted hours.
-          </p>
-          <p className="mt-1 text-[11px] text-secondary leading-snug">
-            <span className="font-medium text-primary">Missing. </span>
-            A way to cut waste on slow days, and time to post.
-          </p>
-        </div>
-      )}
-      {frame.cards > 0 && (
-        <div className="grid grid-cols-2 gap-1.5 mt-auto">
-          <MiniCard
-            icon={<BarChart3 className="w-3 h-3" aria-hidden="true" />}
-            title="Inventory forecasting"
-            category="Analytics"
-            categoryClass="bg-sky-500/10 text-sky-800 dark:text-sky-300"
-            hours="About 3 hrs a week"
-            impact="About $200 a month less waste"
-          />
-          {frame.cards > 1 && (
-            <MiniCard
-              icon={<Share2 className="w-3 h-3" aria-hidden="true" />}
-              title="Caption drafts"
-              category="Marketing"
-              categoryClass="bg-amber-500/10 text-amber-800 dark:text-amber-300"
-              hours="About 2 hrs a week"
-              impact="A few posts a week"
-            />
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function MiniCard({
-  icon,
-  title,
-  category,
-  categoryClass,
-  hours,
-  impact,
-}: {
-  icon: ReactNode;
-  title: string;
-  category: string;
-  categoryClass: string;
-  hours: string;
-  impact: string;
-}) {
-  return (
-    <div className="rounded-lg border border-primary bg-secondary px-2 py-2 min-w-0 shadow-[var(--highlight-hairline),var(--elevate-sm)]">
-      <div className="flex items-start justify-between gap-1 mb-1.5">
-        <span className="w-5 h-5 rounded-md bg-accent/10 text-accent flex items-center justify-center shrink-0">
-          {icon}
-        </span>
-        <span className={`shrink-0 px-1 py-0.5 rounded text-[9px] font-medium ${categoryClass}`}>
-          {category}
-        </span>
-      </div>
-      <p className="text-[11px] font-semibold text-primary leading-tight mb-1.5">{title}</p>
-      <p className="inline-flex items-center gap-1 text-[10px] text-primary font-medium leading-tight">
-        <Clock className="w-2.5 h-2.5 text-tertiary shrink-0" aria-hidden="true" />
-        {hours}
-      </p>
-      <p className="text-[10px] font-medium text-primary leading-tight mt-0.5">{impact}</p>
-    </div>
-  );
-}
-
-function ConsultFrame({ frame }: { frame: DemoFrame }) {
-  return (
-    <div className="h-full flex flex-col gap-2 overflow-hidden">
-      {frame.showBar && (
-        <div className="rounded-lg bg-zinc-950 dark:bg-zinc-100 px-2.5 py-2.5 flex items-center gap-2 shadow-[var(--elevate-md)]">
-          <span className="w-7 h-7 rounded-md bg-white/10 dark:bg-zinc-950/10 flex items-center justify-center shrink-0">
-            <CalendarCheck className="w-3.5 h-3.5 text-white dark:text-zinc-950" aria-hidden="true" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-semibold text-white dark:text-zinc-950 leading-tight">
-              Want help putting this plan in place?
-            </p>
-            <p className="text-[10px] text-zinc-400 dark:text-zinc-600 mt-0.5 leading-tight">
-              Free consult. No commitment.
-            </p>
+            <div className="relative z-10 shrink-0 bg-white px-3 pb-2 pt-1.5 dark:bg-[rgb(28_26_24)]">
+              <div className="flex items-center gap-2 rounded-full bg-black/[0.04] py-1 pl-3.5 pr-1 dark:bg-white/[0.06]">
+                <p className="flex-1 truncate py-1.5 text-[12px] text-tertiary">Ask a follow-up…</p>
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-full text-tertiary">
+                  <ArrowUp className="h-3.5 w-3.5" />
+                </span>
+              </div>
+              <div className="mx-auto mt-2 h-1 w-24 rounded-full bg-black/20 dark:bg-white/25" />
+            </div>
           </div>
         </div>
-      )}
-
-      {frame.showForm && !frame.confirmed && (
-        <div className="rounded-lg border border-primary bg-secondary px-2.5 py-2.5 space-y-1.5 shadow-[var(--highlight-hairline),var(--elevate-sm)]">
-          <Field label="Name" value={SAMPLE_NAME.slice(0, frame.name)} />
-          <Field label="Email" value={SAMPLE_EMAIL.slice(0, frame.email)} />
-          <div
-            className={`mt-1 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-[11px] font-semibold ${
-              frame.sent
-                ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
-                : 'bg-zinc-950/80 text-white dark:bg-zinc-100/80 dark:text-zinc-950'
-            }`}
-          >
-            {frame.sent ? 'Sending…' : 'Request a free consult'}
-            <ArrowRight className="w-3 h-3" aria-hidden="true" />
-          </div>
-        </div>
-      )}
-
-      {frame.confirmed && (
-        <div className="rounded-lg border border-primary bg-secondary px-2.5 py-2.5 flex items-start gap-2 shadow-[var(--highlight-hairline),var(--elevate-sm)]">
-          <Check className="w-3.5 h-3.5 text-accent mt-0.5 shrink-0" aria-hidden="true" />
-          <p className="text-[11px] text-primary leading-snug">
-            Request sent. We&apos;ll follow up to find a time.
-          </p>
-        </div>
-      )}
+      </div>
     </div>
   );
 }
 
-function Field({ label, value }: { label: string; value: string }) {
+export function HowItWorks({ onSeePlan }: { onSeePlan: () => void }) {
   return (
-    <div>
-      <p className="text-[9px] font-medium uppercase tracking-[0.12em] text-tertiary mb-0.5">{label}</p>
-      <p className="h-6 rounded-md border border-primary bg-primary px-2 flex items-center text-[11px] text-primary truncate">
-        {value || <span className="text-tertiary"> </span>}
-      </p>
+    <div className="grid items-start gap-x-16 gap-y-8 lg:grid-cols-12">
+      <div className="lg:col-span-5 lg:row-start-1">
+        <h2 className="mb-5 text-3xl font-semibold tracking-[-0.02em] text-primary md:mb-6 md:text-4xl">
+          From one sentence to a clear plan
+        </h2>
+        <ol className="flex flex-col">
+          {steps.map((step) => (
+            <li
+              key={step.n}
+              className="border-b border-[rgb(24_24_27/0.08)] py-5 first:pt-0 last:border-b-0 last:pb-0 dark:border-white/10 md:py-6"
+            >
+              <p className="text-xs tabular-nums text-tertiary">{step.n}</p>
+              <h3 className="mt-3 text-base font-semibold tracking-[-0.02em] text-primary">
+                {step.title}
+              </h3>
+              <p className="mt-2 max-w-[36ch] text-sm leading-relaxed text-secondary">
+                {step.description}
+              </p>
+            </li>
+          ))}
+        </ol>
+        <button type="button" onClick={onSeePlan} className="cta-pill mt-8">
+          See my plan
+        </button>
+      </div>
+      <div className="flex justify-center lg:col-span-7 lg:col-start-6 lg:row-start-1">
+        <ChatPreview />
+      </div>
     </div>
   );
 }

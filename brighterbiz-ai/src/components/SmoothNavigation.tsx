@@ -131,7 +131,7 @@ export const SectionWrapper = ({
       initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
       animate={inView || reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
       transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
-      className={className}
+      className={`scroll-mt-28 ${className}`}
     >
       {children}
     </motion.section>

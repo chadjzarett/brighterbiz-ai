@@ -18,15 +18,13 @@ function TurnLimitNotice() {
   const { openConsultation } = useChatActions();
 
   return (
-    <div className="surface-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center gap-3" role="status">
-      <p className="text-sm text-secondary flex-1">{TURN_LIMIT_MESSAGE}</p>
-      <button
-        type="button"
-        onClick={openConsultation}
-        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 text-sm font-semibold hover:opacity-90 active:scale-[0.97] transition-[transform,opacity] duration-160 cursor-pointer shrink-0"
-      >
+    <div className="flex flex-col gap-3" role="status">
+      <p className="px-1 text-sm text-secondary">{TURN_LIMIT_MESSAGE}</p>
+      <button type="button" onClick={() => openConsultation()} className="ink-pill">
         Request a free consult
-        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+        <span className="ink-pill-icon" aria-hidden="true">
+          <ArrowRight className="w-3.5 h-3.5" />
+        </span>
       </button>
     </div>
   );
@@ -71,7 +69,7 @@ export function ChatComposer({ isBusy, isReady, turnsLeft, onStop }: ChatCompose
         <TurnLimitNotice />
       ) : (
         <form onSubmit={handleSubmit}>
-          <div className="chat-composer surface-card rounded-2xl flex items-end gap-2 p-2 pl-4 transition-[border-color,box-shadow] duration-160">
+          <div className="chat-composer surface-card flex items-end gap-2 rounded-[1.75rem] py-1.5 pl-5 pr-1.5 transition-[border-color,box-shadow] duration-160">
             <label htmlFor="chat-composer" className="sr-only">
               Ask a follow-up question
             </label>
@@ -88,13 +86,13 @@ export function ChatComposer({ isBusy, isReady, turnsLeft, onStop }: ChatCompose
               }}
               onKeyDown={handleKeyDown}
               placeholder={isReady ? 'Ask a follow-up about your plan…' : 'Your plan is on the way…'}
-              className="flex-1 resize-none bg-transparent py-2 text-[15px] text-primary placeholder:text-tertiary outline-none disabled:cursor-not-allowed"
+              className="flex-1 resize-none bg-transparent py-2.5 text-[15px] text-primary placeholder:text-tertiary outline-none disabled:cursor-not-allowed"
             />
             {isBusy ? (
               <button
                 type="button"
                 onClick={onStop}
-                className="w-9 h-9 rounded-xl bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 flex items-center justify-center shrink-0 cursor-pointer active:scale-[0.95] transition-transform duration-160"
+                className="flex size-11 shrink-0 items-center justify-center rounded-full bg-zinc-950 text-white cursor-pointer active:scale-[0.95] transition-transform duration-160 dark:bg-zinc-100 dark:text-zinc-950"
                 aria-label="Stop generating"
               >
                 <Square className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
@@ -103,7 +101,11 @@ export function ChatComposer({ isBusy, isReady, turnsLeft, onStop }: ChatCompose
               <button
                 type="submit"
                 disabled={!canSubmit}
-                className="w-9 h-9 rounded-xl bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 flex items-center justify-center shrink-0 cursor-pointer active:scale-[0.95] transition-[transform,opacity] duration-160 disabled:opacity-30 disabled:cursor-not-allowed disabled:active:scale-100"
+                className={`flex size-11 shrink-0 items-center justify-center rounded-full transition-[transform,background-color,color] duration-160 active:scale-[0.95] disabled:cursor-not-allowed disabled:active:scale-100 ${
+                  canSubmit
+                    ? 'bg-zinc-950 text-white cursor-pointer dark:bg-zinc-100 dark:text-zinc-950'
+                    : 'bg-tertiary text-tertiary'
+                }`}
                 aria-label="Send message"
               >
                 <ArrowUp className="w-4 h-4" aria-hidden="true" />

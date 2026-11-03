@@ -61,7 +61,12 @@ interface AccordionContentProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const AccordionContent = ({ className, children, isOpen }: AccordionContentProps) => (
-  <div className="faq-panel" data-open={isOpen ? "true" : "false"} aria-hidden={!isOpen}>
+  <div
+    className="faq-panel"
+    data-open={isOpen ? "true" : "false"}
+    aria-hidden={!isOpen}
+    inert={!isOpen ? true : undefined}
+  >
     <div className="overflow-hidden min-h-0">
       <div className={cn("pb-3.5 text-[15px] leading-relaxed text-secondary max-w-prose", className)}>
         {children}

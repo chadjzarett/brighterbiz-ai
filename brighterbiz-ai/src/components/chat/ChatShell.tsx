@@ -14,11 +14,10 @@ import {
 } from '@/components/ui/message-scroller';
 import type { ChatUIMessage } from '@/lib/chat-tools';
 import { getMessageText } from '@/lib/chat-limits';
-import { useChatActions } from './ChatActionsContext';
+import { readFollowUp, type FollowUpOffer } from '@/lib/chat-plan';
 import { UserMessage } from './UserMessage';
 import { AssistantMessage } from './AssistantMessage';
-import { ConsultationCard } from './ConsultationCard';
-import { SuggestionChips, SUGGESTIONS } from './SuggestionChips';
+import { FollowUpChips } from './FollowUpChips';
 
 const FALLBACK_ERROR = 'We could not generate recommendations. Check your connection and try again.';
 
@@ -32,10 +31,61 @@ function getErrorText(error: Error) {
   return error.message || FALLBACK_ERROR;
 }
 
+const CHAT_ASIDE =
+  /^(hi|hello|hey|thanks|thank you|ok|okay|sure|yes|no|what|why)[.!?\s]*$/i;
+
+function isChatAside(text: string) {
+  const trimmed = text.trim();
+  if (CHAT_ASIDE.test(trimmed)) return true;
+  return (
+    trimmed.length < 180 &&
+    /\b(explain|more detail|in detail|what do you mean|clarify)\b/i.test(trimmed)
+  );
+}
+
+/** Plan copy only while this turn is still assembling the first recommendations. */
+function thinkingIntent(messages: ChatUIMessage[], beforeIndex: number): 'plan' | 'reply' {
+  const earlier = messages.slice(0, beforeIndex);
+  if (earlier.some((message) => message.role === 'assistant' && hasRecommendations(message))) {
+    return 'reply';
+  }
+
+  const userIndex = earlier.findLastIndex((message) => message.role === 'user');
+  if (userIndex <= 0) return 'plan';
+
+  const askedForDetails = earlier.slice(0, userIndex).some(
+    (message) =>
+      message.role === 'assistant' &&
+      message.parts.some((part) => part.type === 'tool-askForDetails')
+  );
+  if (askedForDetails && isChatAside(getMessageText(earlier[userIndex]))) return 'reply';
+  return 'plan';
+}
+
 function hasRecommendations(message: ChatUIMessage) {
   return message.parts.some(
     (part) => part.type === 'tool-presentRecommendations' && part.state === 'output-available'
   );
+}
+
+function hasAnswerText(message: ChatUIMessage) {
+  return message.parts.some((part) => part.type === 'text' && part.text.trim().length > 0);
+}
+
+function followUpForMessage(messages: ChatUIMessage[], index: number): FollowUpOffer | null {
+  const message = messages[index];
+  if (message.role !== 'assistant' || !hasAnswerText(message)) return null;
+  const previous = messages[index - 1];
+  if (!previous || previous.role !== 'user') return null;
+  const offer = readFollowUp(getMessageText(previous));
+  if (!offer || offer.kind === 'more-ideas') return offer;
+
+  const askedForMoreIdeas = messages.slice(index + 1).some((item) => {
+    if (item.role !== 'user') return false;
+    const later = readFollowUp(getMessageText(item));
+    return later?.kind === 'more-ideas' && later.title === offer.title;
+  });
+  return askedForMoreIdeas ? { kind: 'more-ideas', title: offer.title } : offer;
 }
 
 function hasDeliveredAnswer(message: ChatUIMessage) {
@@ -74,7 +124,6 @@ interface ChatShellProps {
 
 export function ChatShell({ messages, status, error, startedAt, userCaption, onRetry }: ChatShellProps) {
   const reduceMotion = useReducedMotion();
-  const { canSend } = useChatActions();
   const isBusy = status === 'submitted' || status === 'streaming';
   const lastMessage = messages.at(-1);
   const awaitingFirstPart = isBusy && lastMessage?.role === 'user';
@@ -86,21 +135,13 @@ export function ChatShell({ messages, status, error, startedAt, userCaption, onR
     !firstPlanMessageId &&
     lastMessage?.role === 'assistant' &&
     !hasDeliveredAnswer(lastMessage);
-  const askedTexts = new Set(
-    messages.filter((message) => message.role === 'user').map(getMessageText)
-  );
-  const suggestions =
-    canSend && !error && firstPlanMessageId
-      ? SUGGESTIONS.filter((suggestion) => !askedTexts.has(suggestion))
-      : [];
-
   return (
-    <MessageScrollerProvider autoScroll>
+    <MessageScrollerProvider autoScroll={false} defaultScrollPosition="last-anchor">
       <MessageScroller className="h-auto w-full min-h-0 flex-1">
         <MessageScrollerViewport>
           <MessageScrollerContent
             aria-busy={isBusy}
-            className="mx-auto w-full max-w-[52rem] px-6 py-6 sm:px-8"
+            className="mx-auto w-full min-w-0 max-w-[52rem] px-6 py-6 sm:px-8"
           >
             {messages.map((message, index) => {
               if (message.role === 'user') {
@@ -120,15 +161,16 @@ export function ChatShell({ messages, status, error, startedAt, userCaption, onR
               }
 
               const isLast = index === messages.length - 1;
+              const followUp = isLast && isBusy ? null : followUpForMessage(messages, index);
               return (
                 <MessageScrollerItem key={message.id} messageId={message.id}>
                   <AssistantMessage
                     parts={message.parts}
                     isActive={isLast && isBusy}
                     startedAt={isLast ? startedAt : undefined}
+                    intent={thinkingIntent(messages, index)}
                   >
-                    {message.id === firstPlanMessageId && <ConsultationCard />}
-                    {isLast && <SuggestionChips suggestions={suggestions} />}
+                    {followUp && <FollowUpChips offer={followUp} />}
                     {isLast && showEmptyState && !error && (
                       <RetryNotice
                         text="I couldn't put together recommendations for that description. Try again, or start a new search with more detail about your industry and challenges."
@@ -142,7 +184,12 @@ export function ChatShell({ messages, status, error, startedAt, userCaption, onR
 
             {awaitingFirstPart && (
               <MessageScrollerItem messageId="pending-assistant">
-                <AssistantMessage parts={[]} isActive startedAt={startedAt} />
+                <AssistantMessage
+                  parts={[]}
+                  isActive
+                  startedAt={startedAt}
+                  intent={thinkingIntent(messages, messages.length)}
+                />
               </MessageScrollerItem>
             )}
 

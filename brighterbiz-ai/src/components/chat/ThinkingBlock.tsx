@@ -2,92 +2,119 @@
 
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Lightbulb } from 'lucide-react';
 
 const easeOut = [0.23, 1, 0.32, 1] as const;
+
+/** `plan` is the first pass that builds recommendations. Later turns are a `reply`. */
+export type ThinkingIntent = 'plan' | 'reply';
 
 interface ThinkingBlockProps {
   steps: string[];
   isActive: boolean;
   startedAt?: number;
+  intent?: ThinkingIntent;
 }
 
-export function ThinkingBlock({ steps, isActive, startedAt }: ThinkingBlockProps) {
+function formatDuration(seconds: number, intent: ThinkingIntent) {
+  const minutes = Math.floor(seconds / 60);
+  const remainder = seconds % 60;
+  const verb = intent === 'plan' ? 'Worked' : 'Thought';
+  if (minutes <= 0) return `${verb} for ${remainder}s`;
+  return `${verb} for ${minutes}m ${remainder}s`;
+}
+
+function statusLabel(intent: ThinkingIntent, isActive: boolean, duration: number | null) {
+  if (isActive) return intent === 'plan' ? 'Working on your plan' : 'Thinking…';
+  if (duration) return formatDuration(duration, intent);
+  return intent === 'plan' ? 'Worked it through' : 'Thought for a moment';
+}
+
+/** Same lightbulb as the header, shown only while a turn is still running. */
+function WorkingMark() {
+  return (
+    <span
+      className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg border border-primary bg-zinc-950 dark:bg-zinc-100"
+      aria-hidden="true"
+    >
+      <Lightbulb className="size-3.5 text-white dark:text-black" />
+    </span>
+  );
+}
+
+function TypingDots() {
+  return (
+    <span className="typing-dots" aria-hidden="true">
+      <span />
+      <span />
+      <span />
+    </span>
+  );
+}
+
+export function ThinkingBlock({ steps, isActive, startedAt, intent = 'reply' }: ThinkingBlockProps) {
   const reduceMotion = useReducedMotion();
-  const [expanded, setExpanded] = useState(isActive);
+  const [expanded, setExpanded] = useState(false);
   const [duration, setDuration] = useState<number | null>(null);
 
   useEffect(() => {
     if (isActive) {
-      setExpanded(true);
+      setExpanded(false);
       return;
     }
     if (startedAt) {
       setDuration(Math.max(1, Math.round((Date.now() - startedAt) / 1000)));
     }
-    setExpanded(false);
   }, [isActive, startedAt]);
 
-  const label = isActive
-    ? 'Thinking…'
-    : duration
-      ? `Thought for ${duration}s`
-      : 'Thought it through';
+  const label = statusLabel(intent, isActive, duration);
 
-  const showRail = isActive || (expanded && steps.length > 0);
+  const canExpand = !isActive && steps.length > 0;
 
   return (
-    <div className="mb-4 flex gap-2.5">
-      {showRail && (
-        <div className="flex w-1.5 shrink-0 flex-col items-center pt-[7px]" aria-hidden="true">
-          <span
-            className={`size-1.5 rounded-full bg-[rgb(var(--color-text-secondary))] ${
-              isActive ? 'status-pulse' : 'opacity-40'
-            }`}
-          />
-          {expanded && steps.length > 0 && (
-            <span className="mt-1.5 w-px flex-1 bg-[rgb(var(--color-border-primary))]" />
-          )}
-        </div>
-      )}
-
-      <div className="min-w-0">
+    <div className="mb-5">
+      {canExpand ? (
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
-          disabled={isActive}
           aria-expanded={expanded}
-          className="group inline-flex items-center gap-1.5 text-sm font-medium cursor-pointer disabled:cursor-default"
+          className="group inline-flex items-center gap-1.5 text-sm cursor-pointer"
         >
-          <span className={isActive ? 'text-shimmer' : 'text-secondary group-hover:text-primary transition-colors duration-160'}>
+          <span className="text-secondary group-hover:text-primary transition-colors duration-160">
             {label}
           </span>
-          {!isActive && (
-            <ChevronDown
-              className={`w-3.5 h-3.5 text-tertiary transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
-              aria-hidden="true"
-            />
-          )}
+          <ChevronDown
+            className={`w-3.5 h-3.5 text-tertiary transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
+            aria-hidden="true"
+          />
         </button>
+      ) : isActive ? (
+        <div className="flex items-center gap-2.5" role="status" aria-live="polite">
+          <WorkingMark />
+          <p className="text-sm font-medium text-shimmer">{label}</p>
+          <TypingDots />
+        </div>
+      ) : (
+        <p className="text-sm font-medium text-secondary">{label}</p>
+      )}
 
-        <AnimatePresence initial={false}>
-          {expanded && steps.length > 0 && (
-            <motion.ul
-              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-              animate={reduceMotion ? { opacity: 1 } : { opacity: 1, height: 'auto' }}
-              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-              transition={{ duration: 0.22, ease: easeOut }}
-              className="mt-1.5 space-y-1 overflow-hidden"
-            >
-              {steps.map((step, index) => (
-                <li key={index} className="text-[13px] leading-relaxed text-tertiary">
-                  {step}
-                </li>
-              ))}
-            </motion.ul>
-          )}
-        </AnimatePresence>
-      </div>
+      <AnimatePresence initial={false}>
+        {expanded && steps.length > 0 && (
+          <motion.ul
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            animate={reduceMotion ? { opacity: 1 } : { opacity: 1, height: 'auto' }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            transition={{ duration: 0.22, ease: easeOut }}
+            className="mt-2 space-y-1 overflow-hidden"
+          >
+            {steps.map((step, index) => (
+              <li key={index} className="text-[13px] leading-relaxed text-tertiary">
+                {step}
+              </li>
+            ))}
+          </motion.ul>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

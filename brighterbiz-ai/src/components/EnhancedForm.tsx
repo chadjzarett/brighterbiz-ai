@@ -1,16 +1,15 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { AlertCircle, ArrowUp, Loader2 } from 'lucide-react';
-import { useFormValidation } from '@/lib/hooks';
+import { ArrowRight, Loader2 } from 'lucide-react';
 
 interface EnhancedFormProps {
   onSubmit: (data: string) => void | Promise<void>;
   placeholder?: string;
   className?: string;
+  showHint?: boolean;
 }
 
-const MIN_LENGTH = 10;
 const MAX_LENGTH = 500;
 const MAX_TEXTAREA_HEIGHT = 160;
 
@@ -28,7 +27,8 @@ const ROTATING_PROMPTS = [
 export const EnhancedForm = ({
   onSubmit,
   placeholder = 'Describe your business…',
-  className = ''
+  className = '',
+  showHint = true,
 }: EnhancedFormProps) => {
   const [inputValue, setInputValue] = useState('');
   const [isFocused, setIsFocused] = useState(false);
@@ -38,7 +38,6 @@ export const EnhancedForm = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const formRef = useRef<HTMLDivElement>(null);
-  const { errors, isValid, validateField } = useFormValidation();
 
   useEffect(() => {
     const checkMobile = () => {
@@ -150,16 +149,11 @@ export const EnhancedForm = ({
     const value = e.target.value;
     if (value.length <= MAX_LENGTH) {
       setInputValue(value);
-      validateField('business', value, {
-        required: true,
-        minLength: MIN_LENGTH,
-        maxLength: MAX_LENGTH
-      });
     }
   };
 
   const handleSubmit = async () => {
-    if (!isValid || isSubmitting) return;
+    if (!inputValue.trim() || isSubmitting) return;
 
     setIsSubmitting(true);
     try {
@@ -177,13 +171,14 @@ export const EnhancedForm = ({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && isValid && !isSubmitting) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && inputValue.trim() && !isSubmitting) {
       e.preventDefault();
       handleSubmit();
     }
   };
 
   const characterCount = inputValue.length;
+  const hasInput = inputValue.trim().length > 0;
   const isNearLimit = characterCount > MAX_LENGTH * 0.9;
   const isAtLimit = characterCount >= MAX_LENGTH;
 
@@ -196,11 +191,10 @@ export const EnhancedForm = ({
 
         <div
           className={`
-            hero-form-card surface-card rounded-[28px] overflow-hidden
+            hero-form-card rounded-[22px] overflow-hidden
             flex items-end gap-2
             pl-4 pr-2 py-2
             transition-[border-color,box-shadow] duration-200
-            ${errors.business ? 'border-red-500' : ''}
           `}
         >
           <div className="relative flex-1 min-w-0">
@@ -225,8 +219,7 @@ export const EnhancedForm = ({
               placeholder={ghost === null ? placeholder : ''}
               rows={1}
               disabled={isSubmitting}
-              aria-invalid={!!errors.business}
-              aria-describedby={errors.business ? "business-error" : "business-hint"}
+              aria-describedby={showHint ? "business-hint" : undefined}
               className="
                 w-full resize-none bg-transparent
                 min-h-[44px] max-h-40 rounded-[20px]
@@ -252,42 +245,48 @@ export const EnhancedForm = ({
           <button
             type="button"
             onClick={handleSubmit}
-            disabled={!isValid || isSubmitting}
+            disabled={!hasInput || isSubmitting}
+            data-ready={hasInput ? 'true' : 'false'}
             className="
-              mb-0.5 w-9 h-9 rounded-full shrink-0
+              hero-plan-button mb-0.5 h-9 rounded-full shrink-0 overflow-hidden
               bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950
-              flex items-center justify-center
+              flex items-center
               cursor-pointer
-              transition-[transform,opacity] duration-160
-              active:scale-[0.95]
+              transition-[opacity,transform] duration-200
+              active:scale-[0.97]
               disabled:opacity-25 disabled:cursor-not-allowed disabled:active:scale-100
             "
             title="See my plan"
             aria-label={isSubmitting ? 'Opening your plan' : 'See my plan'}
           >
-            {isSubmitting ? (
-              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <ArrowUp className="w-4 h-4" aria-hidden="true" />
-            )}
+            <span className="hero-plan-reveal" data-open={hasInput ? 'true' : 'false'}>
+              <span>
+                <span className="block whitespace-nowrap pl-3.5 pr-0.5 text-[13.5px] font-medium tracking-[-0.01em] leading-none">
+                  See My Plan
+                </span>
+              </span>
+            </span>
+            <span className="flex size-9 items-center justify-center shrink-0">
+              {isSubmitting ? (
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <ArrowRight
+                  className="hero-plan-arrow w-4 h-4"
+                  data-open={hasInput ? 'true' : 'false'}
+                  aria-hidden="true"
+                />
+              )}
+            </span>
           </button>
         </div>
 
+        {(showHint || characterCount > 0) && (
         <div className="flex items-center justify-between gap-3 px-2 min-h-5">
-          {!errors.business ? (
-            <p id="business-hint" className="text-xs text-tertiary">
+          {showHint ? (
+            <p id="business-hint" className="text-xs text-tertiary opacity-80">
               Describe your business in one or two sentences. Then press Enter to continue.
             </p>
-          ) : (
-            <p
-              id="business-error"
-              role="alert"
-              className="text-xs text-red-600 dark:text-red-400 flex items-center gap-1.5"
-            >
-              <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
-              {errors.business}
-            </p>
-          )}
+          ) : <span />}
           {characterCount > 0 && (
             <div
               className={`
@@ -301,6 +300,7 @@ export const EnhancedForm = ({
             </div>
           )}
         </div>
+        )}
       </div>
 
       {isMobile && isKeyboardOpen && (

@@ -21,7 +21,7 @@ export function UserMessage({ text, caption, animateIn = true }: UserMessageProp
       className="flex flex-col items-end"
     >
       {caption && <p className="text-xs text-tertiary mb-1.5 mr-1">{caption}</p>}
-      <div className="max-w-[85%] sm:max-w-[75%] bg-tertiary text-primary rounded-2xl rounded-br-md px-4 py-3 text-[15px] leading-relaxed whitespace-pre-wrap break-words">
+      <div className="user-bubble max-w-[85%] sm:max-w-[75%] text-primary rounded-[1.35rem] px-4 py-3 text-[15px] leading-relaxed whitespace-pre-wrap break-words">
         {text}
       </div>
     </motion.div>
