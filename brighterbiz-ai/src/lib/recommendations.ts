@@ -20,6 +20,53 @@ export const revenueExampleSchema = z.object({
   outcome: z.string().max(40).describe('Monthly result of that illustration, e.g. "+$2,200"'),
 });
 
+export const operatingToolSchema = z.object({
+  title: z
+    .string()
+    .max(120)
+    .describe(
+      'Name of one AI-assisted tool built around how this business runs. Include the word AI. No product names. Example: "AI client book for repeat visits and follow-ups"'
+    ),
+  fitsBecause: z
+    .string()
+    .max(320)
+    .describe(
+      'One or two sentences on how this work is likely tracked today and why a tool shaped to this business would help. Label the current system as an assumption when it was not confirmed.'
+    ),
+  holds: z
+    .array(z.string().max(72))
+    .min(3)
+    .max(4)
+    .describe(
+      'Three or four short phrases for what the tool keeps in one place, specific to this business. Example: "Client history and preferences"'
+    ),
+  aiDoes: z
+    .string()
+    .max(240)
+    .describe(
+      'One sentence on the AI work inside the tool, such as drafting follow-ups, flagging overdue jobs, or summarizing notes.'
+    ),
+  implementationEffort: z
+    .string()
+    .max(80)
+    .describe('Labeled effort estimate, starting with "About". Example: "About 20–40 hours"'),
+  monthlyCost: z
+    .string()
+    .max(40)
+    .describe('Estimated monthly cost only. Example: "$150–400"'),
+  kpi: z
+    .string()
+    .max(60)
+    .describe('The main KPI this tool would move, in two to six words. Example: "Repeat visits"'),
+  revenueExample: revenueExampleSchema.describe(
+    'One worked monthly illustration. The outcome should sit inside a cautious range. An illustration, not a guarantee.'
+  ),
+  validationStep: z
+    .string()
+    .max(180)
+    .describe('The first thing to confirm: how they track customers, jobs, or follow-ups today.'),
+});
+
 export const websiteOpportunitySchema = z.object({
   title: z
     .string()
@@ -97,6 +144,7 @@ export const recommendationSchema = z.object({
     .describe('One practical fact or workflow to validate before implementation'),
 });
 
+export type OperatingTool = z.infer<typeof operatingToolSchema>;
 export type WebsiteOpportunity = z.infer<typeof websiteOpportunitySchema>;
 
 export function withAiTitle(title: string) {

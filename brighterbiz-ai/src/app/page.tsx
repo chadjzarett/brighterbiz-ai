@@ -28,7 +28,7 @@ const faqs = [
   {
     question: 'What do I get from the chat?',
     answer:
-      'A short plan for your business: a few practical ways AI could return time or money, with a rough sense of effort and cost. Those ranges are planning estimates, not quotes.',
+      'A short plan for your business: a few practical ways AI could return time or money, including a tool built around how you work, with a rough sense of effort and cost. Those ranges are planning estimates, not quotes.',
   },
   {
     question: 'Who is this for?',
@@ -302,6 +302,30 @@ export default function Home() {
           </button>
         </div>
       </SectionWrapper>
+
+      <section className="bg-black px-5 py-28 text-center sm:px-8 md:py-36 dark:bg-white">
+        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-white/45 dark:text-black/45">
+          Ready to get started?
+        </p>
+        <h2 className="mx-auto mt-5 max-w-[14ch] text-[2.6rem] font-semibold leading-[1.05] tracking-[-0.04em] text-white sm:max-w-none sm:text-5xl lg:text-[3.35rem] dark:text-black">
+          Start with one sentence
+        </h2>
+        <p className="mx-auto mt-5 max-w-[22rem] text-[15px] leading-relaxed text-white/60 sm:max-w-none md:text-base dark:text-black/60">
+          Describe the business. A short plan
+          <br />
+          comes back in the same chat.
+        </p>
+        <button
+          type="button"
+          onClick={scrollToInputField}
+          className="mt-10 inline-flex h-11 cursor-pointer items-center justify-center rounded-full bg-white px-6 text-[15px] font-medium tracking-[-0.01em] text-zinc-950 shadow-[0_8px_32px_rgb(255_255_255/0.22)] transition-[transform,box-shadow] duration-200 hover:-translate-y-px hover:shadow-[0_10px_36px_rgb(255_255_255/0.32)] active:translate-y-0 active:scale-[0.98] motion-reduce:transform-none dark:bg-zinc-950 dark:text-white dark:shadow-[0_8px_32px_rgb(0_0_0/0.18)] dark:hover:shadow-[0_10px_36px_rgb(0_0_0/0.28)]"
+        >
+          Try for free
+        </button>
+        <p className="mt-8 text-[13px] tracking-wide text-white/40 dark:text-black/40">
+          No credit card · No account · A consult is optional
+        </p>
+      </section>
 
       <Footer />
 

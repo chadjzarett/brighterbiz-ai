@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Switch } from '@/components/ui/switch';
+import * as SwitchPrimitive from '@radix-ui/react-switch';
+import { Moon, Sun } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { useTheme } from '@/providers/theme-provider';
 
 const REVEAL_MS = 300;
@@ -67,12 +69,37 @@ export function ThemeToggle() {
   };
 
   return (
-    <Switch
+    <SwitchPrimitive.Root
       ref={switchRef}
       checked={isDark}
       onCheckedChange={(checked) => revealTheme(checked ? 'dark' : 'light')}
       aria-label="Dark mode"
       disabled={!mounted}
-    />
+      className={cn(
+        'relative inline-flex !h-7 !min-h-7 w-[52px] !max-w-[52px] shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors duration-160',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-950',
+        'disabled:cursor-not-allowed disabled:opacity-50',
+        'bg-zinc-200 dark:bg-zinc-700',
+      )}
+    >
+      <SwitchPrimitive.Thumb
+        className={cn(
+          'pointer-events-none absolute top-1/2 left-0.5 size-[22px] -translate-y-1/2 rounded-full bg-white shadow-sm ring-0 transition-transform duration-160',
+          'data-[state=checked]:translate-x-[26px] data-[state=unchecked]:translate-x-0',
+        )}
+      />
+      <span className="pointer-events-none relative z-10 grid size-full grid-cols-2 place-items-center">
+        <Sun
+          aria-hidden
+          strokeWidth={2}
+          className="size-3.5 text-zinc-950 dark:text-zinc-400"
+        />
+        <Moon
+          aria-hidden
+          strokeWidth={2}
+          className="size-3.5 text-zinc-400 dark:text-zinc-950"
+        />
+      </span>
+    </SwitchPrimitive.Root>
   );
 }

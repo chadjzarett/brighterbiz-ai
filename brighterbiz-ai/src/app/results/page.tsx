@@ -79,10 +79,21 @@ function ResultsContent() {
     }
   };
 
-  const { recommendations, replacedTitles, planToolCallId } = useMemo(
+  const { recommendations, replacedTitles, planToolCallId, operatingTool } = useMemo(
     () => getCurrentPlan(messages),
     [messages]
   );
+  const consultRecommendations = operatingTool?.title
+    ? [
+        ...recommendations,
+        {
+          id: recommendations.length + 1,
+          title: operatingTool.title,
+          description: operatingTool.fitsBecause,
+          category: 'Built for how you work',
+        },
+      ]
+    : recommendations;
   const askedForDetails = messages.some((message) =>
     message.parts.some(
       (part) => part.type === 'tool-askForDetails' && part.state === 'output-available'
@@ -180,7 +191,7 @@ function ResultsContent() {
           setConsultationTitle(undefined);
         }}
         businessDescription={businessDescription}
-        recommendations={recommendations}
+        recommendations={consultRecommendations}
         preselectedTitle={consultationTitle}
       />
     </div>

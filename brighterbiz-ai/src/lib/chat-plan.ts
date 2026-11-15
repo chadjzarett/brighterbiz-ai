@@ -1,5 +1,5 @@
 import type { ChatUIMessage } from './chat-tools';
-import type { Recommendation, RecommendationInput } from './recommendations';
+import type { OperatingTool, Recommendation, RecommendationInput } from './recommendations';
 
 const normalize = (title: string) => title.trim().toLowerCase();
 
@@ -11,6 +11,7 @@ export function getCurrentPlan(messages: ChatUIMessage[]) {
   let plan: RecommendationInput[] = [];
   const replacedTitles = new Set<string>();
   let planToolCallId: string | undefined;
+  let operatingTool: OperatingTool | undefined;
 
   for (const message of messages) {
     for (const part of message.parts) {
@@ -28,12 +29,13 @@ export function getCurrentPlan(messages: ChatUIMessage[]) {
       } else {
         plan = recommendations;
         planToolCallId = part.toolCallId;
+        operatingTool = part.output.operatingTool;
       }
     }
   }
 
   const recommendations: Recommendation[] = plan.map((rec, index) => ({ id: index + 1, ...rec }));
-  return { recommendations, replacedTitles, planToolCallId };
+  return { recommendations, replacedTitles, planToolCallId, operatingTool };
 }
 
 export function isReplaced(replacedTitles: Set<string>, title: string) {

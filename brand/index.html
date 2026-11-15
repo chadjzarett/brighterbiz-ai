@@ -1,0 +1,95 @@
+<!doctype html><meta charset="utf-8"><title>Logo concepts</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0A0A0A;--acc:#F5A524}
+*{box-sizing:border-box}body{margin:0;padding:40px;background:#f4f4f2;font-family:Outfit,sans-serif;color:#0a0a0a}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:1500px;margin:auto}
+.card{background:#fff;border:1px solid #e4e4e0;border-radius:20px;padding:16px}
+.stage{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.panel{height:190px;border-radius:12px;display:grid;place-items:center}
+.panel.light{background:#fafaf8;border:1px solid #eee}.panel.dark{background:#0a0a0a;--ink:#fafafa}
+svg.big{width:110px;height:110px}
+.row{display:flex;justify-content:space-between;align-items:center;margin:16px 4px 6px}
+.lock{display:flex;align-items:center;gap:10px}svg.sm{width:34px;height:34px}
+.wm{font-size:21px;font-weight:600;letter-spacing:-.025em}
+.icons{display:flex;align-items:center;gap:8px}
+.app{width:44px;height:44px;border-radius:11px;background:#0a0a0a;display:grid;place-items:center;--ink:#fafafa}.app svg{width:26px;height:26px}
+.app.r{background:#f4f4f2;border:1px solid #e0e0dc;--ink:#0a0a0a}
+.fav{width:16px;height:16px}
+h2{font-size:17px;font-weight:600;margin:14px 4px 4px;letter-spacing:-.01em}h2 small{font-weight:400;color:#777;font-size:13px;margin-left:6px}
+p{margin:0 4px 6px;color:#555;font-size:14px;line-height:1.5}
+</style>
+<svg width="0" height="0" style="position:absolute"><symbol id="m-onceover" viewBox="0 0 64 64"><circle cx="32" cy="32" r="21" fill="none" stroke="var(--ink)" stroke-width="6.5"/><circle cx="38.5" cy="26.5" r="8" fill="var(--acc)"/></symbol><symbol id="m-unmissed" viewBox="0 0 64 64"><path d="M50.13 23.55 A20 20 0 1 1 37.18 12.68" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><circle cx="46" cy="15.5" r="5" fill="var(--acc)"/></symbol><symbol id="m-hoursfound" viewBox="0 0 64 64"><rect x="8" y="8" width="21" height="21" rx="5" fill="var(--ink)"/><rect x="35" y="8" width="21" height="21" rx="5" fill="var(--ink)"/><rect x="8" y="35" width="21" height="21" rx="5" fill="var(--ink)"/><path d="M35 35 H51 A5 5 0 0 1 56 40 V56 A21 21 0 0 1 35 35 Z" fill="var(--acc)"/></symbol><symbol id="m-daylit" viewBox="0 0 64 64"><path d="M10 38 A22 22 0 0 1 54 38 Z" fill="var(--acc)"/><rect x="8" y="43" width="48" height="4.5" rx="2.25" fill="var(--ink)"/><rect x="16" y="51.5" width="32" height="4.5" rx="2.25" fill="var(--ink)"/></symbol><symbol id="m-secondlook" viewBox="0 0 64 64"><circle cx="24" cy="32" r="16" fill="none" stroke="var(--ink)" stroke-width="4.5"/><circle cx="40" cy="32" r="16" fill="none" stroke="var(--ink)" stroke-width="4.5"/><path d="M32 18.14 A16 16 0 0 1 32 45.86 A16 16 0 0 1 32 18.14 Z" fill="var(--acc)"/></symbol><symbol id="m-brighterbiz" viewBox="0 0 64 64"><g fill="none" stroke="var(--ink)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 12 V52"/><path d="M17 12 H32 a10 10 0 0 1 0 20 H17"/><path d="M17 32 H37 a10 10 0 0 1 0 20 H17"/></g><circle cx="54" cy="10" r="4.5" fill="var(--acc)"/></symbol></svg>
+<div class="grid">
+<section class="card">
+  <div class="stage">
+    <div class="panel light"><svg class="big"><use href="#m-onceover"/></svg></div>
+    <div class="panel dark"><svg class="big"><use href="#m-onceover"/></svg></div>
+  </div>
+  <div class="row">
+    <div class="lock"><svg class="sm"><use href="#m-onceover"/></svg><span class="wm">Onceover</span></div>
+    <div class="icons"><span class="app"><svg><use href="#m-onceover"/></svg></span><span class="app r"><svg><use href="#m-onceover"/></svg></span><svg class="fav"><use href="#m-onceover"/></svg></div>
+  </div>
+  <h2>1. Onceover <small>onceover.ai</small></h2>
+  <p>A quick once-over of your business. An O with a pupil glancing up and to the side: a fast look that catches the one thing that matters.</p>
+</section>
+<section class="card">
+  <div class="stage">
+    <div class="panel light"><svg class="big"><use href="#m-unmissed"/></svg></div>
+    <div class="panel dark"><svg class="big"><use href="#m-unmissed"/></svg></div>
+  </div>
+  <div class="row">
+    <div class="lock"><svg class="sm"><use href="#m-unmissed"/></svg><span class="wm">Unmissed</span></div>
+    <div class="icons"><span class="app"><svg><use href="#m-unmissed"/></svg></span><span class="app r"><svg><use href="#m-unmissed"/></svg></span><svg class="fav"><use href="#m-unmissed"/></svg></div>
+  </div>
+  <h2>2. Unmissed <small>unmissed.ai</small></h2>
+  <p>Directly answers 'see what your business is missing'. A ring with one gap, and the amber dot is the piece you hadn't noticed.</p>
+</section>
+<section class="card">
+  <div class="stage">
+    <div class="panel light"><svg class="big"><use href="#m-hoursfound"/></svg></div>
+    <div class="panel dark"><svg class="big"><use href="#m-hoursfound"/></svg></div>
+  </div>
+  <div class="row">
+    <div class="lock"><svg class="sm"><use href="#m-hoursfound"/></svg><span class="wm">Hours Found</span></div>
+    <div class="icons"><span class="app"><svg><use href="#m-hoursfound"/></svg></span><span class="app r"><svg><use href="#m-hoursfound"/></svg></span><svg class="fav"><use href="#m-hoursfound"/></svg></div>
+  </div>
+  <h2>3. Hours Found <small>hoursfound.ai</small></h2>
+  <p>Your core promise is hours back. Four tiles for the four recommendations; one is a quarter-hour, a clock slice, in amber.</p>
+</section>
+<section class="card">
+  <div class="stage">
+    <div class="panel light"><svg class="big"><use href="#m-daylit"/></svg></div>
+    <div class="panel dark"><svg class="big"><use href="#m-daylit"/></svg></div>
+  </div>
+  <div class="row">
+    <div class="lock"><svg class="sm"><use href="#m-daylit"/></svg><span class="wm">Daylit</span></div>
+    <div class="icons"><span class="app"><svg><use href="#m-daylit"/></svg></span><span class="app r"><svg><use href="#m-daylit"/></svg></span><svg class="fav"><use href="#m-daylit"/></svg></div>
+  </div>
+  <h2>4. Daylit <small>daylitai.com</small></h2>
+  <p>Keeps the 'brighter' idea without the lightbulb cliche. A half sun on a horizon: things coming into view.</p>
+</section>
+<section class="card">
+  <div class="stage">
+    <div class="panel light"><svg class="big"><use href="#m-secondlook"/></svg></div>
+    <div class="panel dark"><svg class="big"><use href="#m-secondlook"/></svg></div>
+  </div>
+  <div class="row">
+    <div class="lock"><svg class="sm"><use href="#m-secondlook"/></svg><span class="wm">Second Look</span></div>
+    <div class="icons"><span class="app"><svg><use href="#m-secondlook"/></svg></span><span class="app r"><svg><use href="#m-secondlook"/></svg></span><svg class="fav"><use href="#m-secondlook"/></svg></div>
+  </div>
+  <h2>5. Second Look <small>secondlook.ai (listed for sale)</small></h2>
+  <p>A second pair of eyes on your business. Two overlapping circles; the overlap is the insight, the thing you only see on a second look.</p>
+</section>
+<section class="card">
+  <div class="stage">
+    <div class="panel light"><svg class="big"><use href="#m-brighterbiz"/></svg></div>
+    <div class="panel dark"><svg class="big"><use href="#m-brighterbiz"/></svg></div>
+  </div>
+  <div class="row">
+    <div class="lock"><svg class="sm"><use href="#m-brighterbiz"/></svg><span class="wm">BrighterBiz</span></div>
+    <div class="icons"><span class="app"><svg><use href="#m-brighterbiz"/></svg></span><span class="app r"><svg><use href="#m-brighterbiz"/></svg></span><svg class="fav"><use href="#m-brighterbiz"/></svg></div>
+  </div>
+  <h2>6. BrighterBiz <small>brighterbiz.ai (current)</small></h2>
+  <p>Keep the name, replace the lightbulb. A B built from two stacked bowls, small over large, with a spark at the top.</p>
+</section></div>

@@ -2,6 +2,7 @@ import { tool, type InferUITools, type UIDataTypes, type UIMessage } from 'ai';
 import { z } from 'zod';
 import { searchBusiness } from './business-search';
 import {
+  operatingToolSchema,
   recommendationSchema,
   websiteOpportunitySchema,
   withAiTitle,
@@ -88,6 +89,11 @@ export function createChatTools() {
         .describe(
           'Business name for the header "Our top [count] AI opportunities for [business name]". Required on a new plan.'
         ),
+      operatingTool: operatingToolSchema
+        .optional()
+        .describe(
+          'Required on a new plan. One AI-assisted tool built around how this business runs. Omit when swapping.'
+        ),
       websiteOpportunity: websiteOpportunitySchema
         .optional()
         .describe(
@@ -99,7 +105,7 @@ export function createChatTools() {
         .max(7)
         .describe('5-7 distinct AI recommendations for a new plan, or exactly 1 replacement when swapping'),
     }),
-    execute: async ({ recommendations, replacesTitle, businessName, websiteOpportunity }) => {
+    execute: async ({ recommendations, replacesTitle, businessName, operatingTool, websiteOpportunity }) => {
       const isSwap = Boolean(replacesTitle?.trim());
       const hasValidCount = isSwap
         ? recommendations.length === 1
@@ -109,12 +115,34 @@ export function createChatTools() {
           `Expected ${isSwap ? '1 replacement' : '5-7 recommendations'}, received ${recommendations.length}.`
         );
       }
+      const holds = (operatingTool?.holds ?? []).map((item) => item.trim()).filter(Boolean).slice(0, 4);
       return {
         recommendations: recommendations.map((recommendation) => ({
           ...recommendation,
           title: withAiTitle(recommendation.title),
         })),
         businessName: businessName?.trim() || undefined,
+        operatingTool:
+          !isSwap &&
+          operatingTool?.title &&
+          operatingTool.fitsBecause &&
+          operatingTool.aiDoes &&
+          holds.length >= 3
+            ? {
+                title: withAiTitle(operatingTool.title),
+                fitsBecause: operatingTool.fitsBecause.trim(),
+                holds,
+                aiDoes: operatingTool.aiDoes.trim(),
+                implementationEffort: operatingTool.implementationEffort.trim(),
+                monthlyCost: operatingTool.monthlyCost.trim(),
+                kpi: operatingTool.kpi.trim(),
+                revenueExample: {
+                  example: operatingTool.revenueExample.example.trim(),
+                  outcome: operatingTool.revenueExample.outcome.trim(),
+                },
+                validationStep: operatingTool.validationStep.trim(),
+              }
+            : undefined,
         websiteOpportunity:
           !isSwap && websiteOpportunity?.title && websiteOpportunity.description
             ? {

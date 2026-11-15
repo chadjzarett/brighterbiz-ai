@@ -56,7 +56,6 @@ function RecommendationActions({ title }: { title: string }) {
 interface RecommendationCardProps {
   recommendation: PartialRecommendation;
   index: number;
-  lead?: boolean;
   showActions?: boolean;
   replaced?: boolean;
   isOpen: boolean;
@@ -66,7 +65,6 @@ interface RecommendationCardProps {
 export function RecommendationCard({
   recommendation,
   index,
-  lead,
   showActions,
   replaced,
   isOpen,
@@ -113,10 +111,6 @@ export function RecommendationCard({
               {replaced ? (
                 <span className="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-medium text-secondary ring-1 ring-[rgb(var(--color-border-primary))]">
                   Swapped out
-                </span>
-              ) : lead ? (
-                <span className="shrink-0 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800 ring-1 ring-emerald-600/30 dark:text-emerald-300 dark:ring-emerald-400/40">
-                  Start here
                 </span>
               ) : (
                 category && (

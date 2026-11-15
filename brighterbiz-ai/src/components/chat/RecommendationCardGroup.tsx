@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import type { ChatUIMessage } from '@/lib/chat-tools';
-import { isReplaced } from '@/lib/chat-plan';
+import { actionMessages, isReplaced } from '@/lib/chat-plan';
 import { Accordion } from '@/components/ui/accordion';
 import {
   Table,
@@ -14,7 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import type { WebsiteOpportunity } from '@/lib/recommendations';
+import type { OperatingTool, WebsiteOpportunity } from '@/lib/recommendations';
 import { useChatActions } from './ChatActionsContext';
 import {
   RecommendationCard,
@@ -71,6 +71,88 @@ function RecommendationDigest({ rows }: { rows: DigestRow[] }) {
         </TableBody>
       </Table>
     </div>
+  );
+}
+
+const quietActionClass =
+  'rounded-full bg-ink px-3 py-1 text-[13px] font-medium text-inverse cursor-pointer transition-opacity duration-160 enabled:hover:opacity-80 disabled:opacity-40 disabled:cursor-not-allowed';
+
+function OperatingToolCard({ tool }: { tool: OperatingTool }) {
+  const { sendAction, openConsultation, canSend } = useChatActions();
+  const facts = [
+    { label: 'Effort to implement', value: tool.implementationEffort },
+    { label: 'Estimated monthly cost', value: tool.monthlyCost },
+    { label: 'Main KPI', value: tool.kpi },
+  ].filter((item) => item.value);
+
+  return (
+    <section className="mt-4 rounded-[1.5rem] border border-primary bg-elevated px-5 py-5 sm:px-6">
+      <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-tertiary">
+        Built for how you work
+      </p>
+      <h3 className="mt-2 font-display text-lg font-semibold tracking-[-0.02em] text-primary">
+        {tool.title}
+      </h3>
+      <p className="mt-2 max-w-[62ch] text-[15px] leading-relaxed text-secondary">{tool.fitsBecause}</p>
+      {tool.aiDoes && (
+        <p className="mt-3 max-w-[62ch] text-[15px] leading-relaxed text-secondary">
+          <span className="font-medium text-primary">What the AI does. </span>
+          {tool.aiDoes}
+        </p>
+      )}
+      {tool.holds.length > 0 && (
+        <ul className="mt-4 grid list-none grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
+          {tool.holds.map((item) => (
+            <li key={item} className="flex items-start gap-2.5 text-[14px] leading-snug text-primary">
+              <span className="mt-[0.55rem] size-1 shrink-0 rounded-full bg-current text-tertiary" aria-hidden="true" />
+              {item}
+            </li>
+          ))}
+        </ul>
+      )}
+      {facts.length > 0 && (
+        <dl className="mt-5 grid grid-cols-1 gap-4 border-t border-primary pt-4 sm:grid-cols-3">
+          {facts.map((item) => (
+            <div key={item.label}>
+              <dt className="text-sm text-secondary">{item.label}</dt>
+              <dd className="mt-1 text-[15px] font-semibold tracking-[-0.02em] text-primary">{item.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {tool.revenueExample?.example && tool.revenueExample.outcome && (
+        <div className="mt-4 rounded-2xl bg-emerald-500/10 px-3 py-2.5">
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-emerald-800 dark:text-emerald-300">
+            Monthly revenue opportunity
+          </p>
+          <p className="mt-1.5 flex items-baseline justify-between gap-4 text-[14px] leading-snug">
+            <span className="min-w-0 text-secondary">{tool.revenueExample.example}</span>
+            <span className="shrink-0 font-semibold tabular-nums text-emerald-800 dark:text-emerald-300">
+              {tool.revenueExample.outcome}
+            </span>
+          </p>
+        </div>
+      )}
+      {tool.validationStep && (
+        <p className="mt-4 text-sm leading-relaxed text-secondary">
+          <span className="font-medium text-primary">Before building this. </span>
+          {tool.validationStep}
+        </p>
+      )}
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          className={quietActionClass}
+          disabled={!canSend}
+          onClick={() => sendAction(actionMessages.tellMeMore(tool.title))}
+        >
+          More info
+        </button>
+        <button type="button" className={quietActionClass} onClick={() => openConsultation(tool.title)}>
+          Contact us
+        </button>
+      </div>
+    </section>
   );
 }
 
@@ -181,6 +263,7 @@ export function RecommendationCardGroup({ part }: { part: PresentRecommendations
   const expectedCount = isSwap ? 1 : 5;
   const skeletonCount = isDone ? 0 : Math.max(0, expectedCount - recommendations.length);
   const businessName = (isDone ? part.output.businessName : undefined) || part.input?.businessName;
+  const operatingTool = isDone ? part.output.operatingTool : undefined;
   const websiteOpportunity = isDone ? part.output.websiteOpportunity : undefined;
   const showDigest = isDone && !isSwap;
   const digestRows =
@@ -221,7 +304,6 @@ export function RecommendationCardGroup({ part }: { part: PresentRecommendations
               <RecommendationCard
                 recommendation={recommendation}
                 index={index + 1}
-                lead={!isSwap && index === 0}
                 showActions={isDone}
                 replaced={isDone && isReplaced(replacedTitles, recommendation.title ?? '')}
                 isOpen={openIndex === index}
@@ -235,6 +317,9 @@ export function RecommendationCardGroup({ part }: { part: PresentRecommendations
         ))}
       </Accordion>
       {showDigest && <RecommendationDigest rows={digestRows} />}
+      {operatingTool?.title && operatingTool.fitsBecause && operatingTool.holds.length >= 3 && (
+        <OperatingToolCard tool={operatingTool} />
+      )}
       {websiteOpportunity?.title && websiteOpportunity.description && (
         <AdditionalOpportunity opportunity={websiteOpportunity} />
       )}

@@ -83,7 +83,7 @@ export default function Footer() {
                     key={s.label}
                     href={s.href}
                     aria-label={s.label}
-                    className="w-9 h-9 rounded-lg border border-primary bg-primary flex items-center justify-center text-tertiary hover:text-primary hover:border-secondary hover:bg-tertiary transition-all duration-200"
+                    className="!h-9 !w-9 !min-h-0 rounded-lg border border-primary bg-primary flex items-center justify-center text-tertiary hover:text-primary hover:border-secondary hover:bg-tertiary transition-all duration-200"
                   >
                     <s.icon className="w-4 h-4" />
                   </a>
@@ -91,44 +91,46 @@ export default function Footer() {
               </div>
             </motion.div>
 
-            {/* Link columns */}
-            <motion.div variants={fadeUp} className="md:col-span-3 lg:col-span-3 lg:col-start-6">
-              <h4 className="text-xs font-semibold uppercase tracking-[0.12em] text-tertiary mb-4">
-                Product
-              </h4>
-              <ul className="space-y-2.5">
-                {footerLinks.product.map((link) => (
-                  <li key={link.label}>
-                    <a
-                      href={link.href}
-                      className="group/link inline-flex items-center gap-1 text-secondary text-sm hover:text-primary transition-colors duration-200"
-                    >
-                      {link.label}
-                      <ArrowUpRight className="w-3 h-3 opacity-0 -translate-x-1 translate-y-0.5 group-hover/link:opacity-100 group-hover/link:translate-x-0 group-hover/link:translate-y-0 transition-all duration-200" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </motion.div>
+            {/* Link columns. Side by side on small screens; the wrapper drops out at md. */}
+            <div className="grid grid-cols-2 gap-x-8 gap-y-8 md:contents">
+              <motion.div variants={fadeUp} className="md:col-span-3 lg:col-span-3 lg:col-start-6">
+                <h4 className="text-xs font-semibold uppercase tracking-[0.12em] text-tertiary mb-3 md:mb-4">
+                  Product
+                </h4>
+                <ul className="space-y-2.5">
+                  {footerLinks.product.map((link) => (
+                    <li key={link.label}>
+                      <a
+                        href={link.href}
+                        className="group/link inline-flex !min-h-0 items-center gap-1 text-secondary text-sm leading-5 hover:text-primary transition-colors duration-200"
+                      >
+                        {link.label}
+                        <ArrowUpRight className="w-3 h-3 opacity-0 -translate-x-1 translate-y-0.5 group-hover/link:opacity-100 group-hover/link:translate-x-0 group-hover/link:translate-y-0 transition-all duration-200" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
 
-            <motion.div variants={fadeUp} className="md:col-span-3 lg:col-span-3">
-              <h4 className="text-xs font-semibold uppercase tracking-[0.12em] text-tertiary mb-4">
-                Resources
-              </h4>
-              <ul className="space-y-2.5">
-                {footerLinks.resources.map((link) => (
-                  <li key={link.label}>
-                    <a
-                      href={link.href}
-                      className="group/link inline-flex items-center gap-1 text-secondary text-sm hover:text-primary transition-colors duration-200"
-                    >
-                      {link.label}
-                      <ArrowUpRight className="w-3 h-3 opacity-0 -translate-x-1 translate-y-0.5 group-hover/link:opacity-100 group-hover/link:translate-x-0 group-hover/link:translate-y-0 transition-all duration-200" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </motion.div>
+              <motion.div variants={fadeUp} className="md:col-span-3 lg:col-span-3">
+                <h4 className="text-xs font-semibold uppercase tracking-[0.12em] text-tertiary mb-3 md:mb-4">
+                  Resources
+                </h4>
+                <ul className="space-y-2.5">
+                  {footerLinks.resources.map((link) => (
+                    <li key={link.label}>
+                      <a
+                        href={link.href}
+                        className="group/link inline-flex !min-h-0 items-center gap-1 text-secondary text-sm leading-5 hover:text-primary transition-colors duration-200"
+                      >
+                        {link.label}
+                        <ArrowUpRight className="w-3 h-3 opacity-0 -translate-x-1 translate-y-0.5 group-hover/link:opacity-100 group-hover/link:translate-x-0 group-hover/link:translate-y-0 transition-all duration-200" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+            </div>
           </div>
 
           {/* Divider */}

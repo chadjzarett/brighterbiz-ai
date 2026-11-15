@@ -34,7 +34,6 @@ const ideas = [
     index: '1',
     title: 'Morning-rush order taking',
     category: 'Customer Service',
-    lead: true,
     description: 'Text-based chatbot that can take customer orders during the morning rush.',
     example: 'About 4 hrs a week · About $300 a month',
     actions: true,
@@ -43,7 +42,6 @@ const ideas = [
     index: '2',
     title: 'The usual, ready to repeat',
     category: 'Sales',
-    lead: false,
     description: 'A note when a regular is due for their usual order.',
     example: 'About 2 hrs a week · A few extra weekday visits',
     actions: false,
@@ -197,17 +195,11 @@ function ChatPreview() {
                               <p className="font-display text-[13px] font-semibold leading-snug tracking-[-0.015em] text-primary">
                                 {idea.title}
                               </p>
-                              {idea.lead ? (
-                                <span className="shrink-0 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-medium text-emerald-800 dark:text-emerald-300">
-                                  Start here
-                                </span>
-                              ) : (
-                                <span
-                                  className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-medium ${getCategoryClass(idea.category)}`}
-                                >
-                                  {idea.category}
-                                </span>
-                              )}
+                              <span
+                                className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-medium ${getCategoryClass(idea.category)}`}
+                              >
+                                {idea.category}
+                              </span>
                             </div>
                             <p className="mt-1 text-[12px] leading-relaxed text-secondary">{idea.description}</p>
                             <p className="mt-1 text-[11px] italic leading-relaxed text-secondary">
