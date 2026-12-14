@@ -2,17 +2,20 @@
 
 import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
+import Link from 'next/link';
 import { Lightbulb, ArrowUpRight, ChevronUp, Mail, Linkedin, Twitter } from 'lucide-react';
+import { CALCULATOR_PATH } from '@/lib/calculator-content';
 
 const footerLinks = {
   product: [
-    { label: 'AI Recommendations', href: '#hero' },
-    { label: 'Results', href: '#results' },
-    { label: 'FAQ', href: '#faq' },
+    { label: 'AI Recommendations', href: '/#hero' },
+    { label: 'AI Savings Calculator', href: CALCULATOR_PATH },
+    { label: 'Results', href: '/#results' },
+    { label: 'FAQ', href: '/#faq' },
   ],
   resources: [
-    { label: 'How It Works', href: '#how-it-works' },
-    { label: 'Small Business Guide', href: '#results' },
+    { label: 'How It Works', href: '/#how-it-works' },
+    { label: 'Small Business Guide', href: '/#results' },
     { label: 'Privacy Policy', href: '#' },
     { label: 'Terms of Service', href: '#' },
   ],
@@ -100,13 +103,13 @@ export default function Footer() {
                 <ul className="space-y-2.5">
                   {footerLinks.product.map((link) => (
                     <li key={link.label}>
-                      <a
+                      <Link
                         href={link.href}
                         className="group/link inline-flex !min-h-0 items-center gap-1 text-secondary text-sm leading-5 hover:text-primary transition-colors duration-200"
                       >
                         {link.label}
                         <ArrowUpRight className="w-3 h-3 opacity-0 -translate-x-1 translate-y-0.5 group-hover/link:opacity-100 group-hover/link:translate-x-0 group-hover/link:translate-y-0 transition-all duration-200" />
-                      </a>
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -119,13 +122,13 @@ export default function Footer() {
                 <ul className="space-y-2.5">
                   {footerLinks.resources.map((link) => (
                     <li key={link.label}>
-                      <a
+                      <Link
                         href={link.href}
                         className="group/link inline-flex !min-h-0 items-center gap-1 text-secondary text-sm leading-5 hover:text-primary transition-colors duration-200"
                       >
                         {link.label}
                         <ArrowUpRight className="w-3 h-3 opacity-0 -translate-x-1 translate-y-0.5 group-hover/link:opacity-100 group-hover/link:translate-x-0 group-hover/link:translate-y-0 transition-all duration-200" />
-                      </a>
+                      </Link>
                     </li>
                   ))}
                 </ul>

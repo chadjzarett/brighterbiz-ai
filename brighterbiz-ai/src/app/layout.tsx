@@ -21,6 +21,7 @@ const sora = Sora({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://brighterbiz.ai"),
   title: "BrighterBiz.ai - Free AI Solutions for Small Businesses",
   description: "Get free AI recommendations for your small business in seconds. No account or credit card required. Discover how artificial intelligence can transform your business.",
   keywords: "free AI for small business, artificial intelligence, business recommendations, small business AI, AI tools, AI solutions, AI for SMBs, free AI recommendations",

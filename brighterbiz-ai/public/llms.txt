@@ -1,0 +1,15 @@
+# BrighterBiz.ai
+
+> Free AI planning for small and mid-sized businesses. Describe the business in one sentence and get a short, specific plan for where AI could save time or money, or estimate the savings with the AI Savings Calculator. No account or card required.
+
+## Pages
+
+- [Home: AI plan from one sentence](https://brighterbiz.ai/): Describe the business and get a short plan with practical AI ideas, rough effort, and cost ranges, in a chat that takes follow-up questions.
+- [AI Savings Calculator for Small Business](https://brighterbiz.ai/ai-savings-calculator): Free calculator that estimates the hours and dollars AI could save across customer service, marketing, admin and scheduling, sales, bookkeeping, and HR. Includes the methodology, benchmark ranges by area, and an FAQ.
+
+## Key facts
+
+- Most small businesses can hand 30–60% of routine hours to AI in customer service, admin, marketing, sales, bookkeeping, and HR.
+- Typical share of hours AI takes on: customer service 40–60%, marketing and content 50–65%, admin and scheduling 55–70%, sales and follow-up 30–45%, bookkeeping and invoicing 45–60%, hiring and HR 30–45%.
+- Estimates are planning ranges, not quotes. The calculator subtracts estimated tool costs and shows payback on setup.
+- Free consults are available at hello@brighterbiz.ai.

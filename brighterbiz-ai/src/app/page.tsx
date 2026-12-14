@@ -1,9 +1,10 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Lightbulb, Menu, X } from 'lucide-react';
+import { ArrowRight, Calculator, Lightbulb, Menu, X } from 'lucide-react';
 import { EnhancedForm } from '@/components/EnhancedForm';
 import { SectionWrapper } from '@/components/SmoothNavigation';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -13,6 +14,7 @@ import { ChatHandoff } from '@/components/chat/ChatHandoff';
 import { HowItWorks } from '@/components/HowItWorks';
 import Stats from '@/components/ui/stats-05';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { CALCULATOR_PATH } from '@/lib/calculator-content';
 
 const easeOut = [0.23, 1, 0.32, 1] as const;
 
@@ -69,10 +71,11 @@ export default function Home() {
   const router = useRouter();
   const reduceMotion = useReducedMotion();
 
-  const navigationItems = [
+  const navigationItems: { id: string; label: string; href?: string }[] = [
     { id: 'hero', label: 'Home' },
     { id: 'how-it-works', label: 'How it works' },
     { id: 'results', label: 'Results' },
+    { id: 'calculator', label: 'Savings calculator', href: CALCULATOR_PATH },
     { id: 'faq', label: 'FAQ' },
   ];
 
@@ -132,11 +135,11 @@ export default function Home() {
       <ChatHandoff text={handoffText} />
 
       <header className={`fixed inset-x-0 top-0 z-50 ${navSolid ? 'bg-paper' : 'bg-transparent'}`}>
-        <div className="relative flex h-[72px] w-full items-center px-5 sm:px-8 lg:px-10">
+        <div className="grid h-[72px] w-full grid-cols-[auto_1fr_auto] items-center px-5 sm:px-8 lg:px-10">
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })}
-            className="relative z-10 flex cursor-pointer items-center gap-2.5 active:scale-[0.98] transition-transform duration-160"
+            className="flex cursor-pointer items-center gap-2.5 active:scale-[0.98] transition-transform duration-160"
             aria-label="BrighterBiz.ai — back to top"
           >
             <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary bg-zinc-950 dark:bg-zinc-100">
@@ -147,30 +150,40 @@ export default function Home() {
             </span>
           </button>
 
-          <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-10 md:flex lg:gap-14">
-            {navigationItems.slice(1).map((item) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                onClick={(event) => {
-                  event.preventDefault();
-                  scrollToSection(item.id);
-                }}
-                className="nav-link text-base font-normal text-secondary hover:text-primary"
-              >
-                {item.label}
-              </a>
-            ))}
+          <nav className="hidden items-center justify-center gap-8 md:flex">
+            {navigationItems.slice(1).map((item) =>
+              item.href ? (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  className="nav-link text-[15px] font-normal tracking-[-0.011em] text-secondary hover:text-primary"
+                >
+                  {item.label}
+                </Link>
+              ) : (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    scrollToSection(item.id);
+                  }}
+                  className="nav-link text-[15px] font-normal tracking-[-0.011em] text-secondary hover:text-primary"
+                >
+                  {item.label}
+                </a>
+              )
+            )}
           </nav>
 
-          <div className="relative z-10 ml-auto hidden items-center gap-4 md:flex">
+          <div className="col-start-3 hidden items-center gap-3 md:flex">
             <ThemeToggle />
             <button type="button" onClick={scrollToInputField} className="cta-pill cta-pill-lg">
               Try for free
             </button>
           </div>
 
-          <div className="relative z-10 ml-auto flex items-center gap-2 md:hidden">
+          <div className="col-start-3 flex items-center justify-end gap-2 md:hidden">
             <ThemeToggle />
             <button
               type="button"
@@ -194,16 +207,27 @@ export default function Home() {
               className="md:hidden overflow-hidden"
             >
               <nav className="flex flex-col px-5 pb-5 sm:px-8 lg:px-10">
-                {navigationItems.slice(1).map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handleMobileNavClick(item.id)}
-                    className="cursor-pointer py-3 text-left text-[15px] text-zinc-600 transition-colors duration-160 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50"
-                  >
-                    {item.label}
-                  </button>
-                ))}
+                {navigationItems.slice(1).map((item) =>
+                  item.href ? (
+                    <Link
+                      key={item.id}
+                      href={item.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="py-3 text-left text-[15px] text-zinc-600 transition-colors duration-160 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50"
+                    >
+                      {item.label}
+                    </Link>
+                  ) : (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleMobileNavClick(item.id)}
+                      className="cursor-pointer py-3 text-left text-[15px] text-zinc-600 transition-colors duration-160 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50"
+                    >
+                      {item.label}
+                    </button>
+                  )
+                )}
                 <button
                   type="button"
                   onClick={() => {
@@ -267,6 +291,26 @@ export default function Home() {
       <SectionWrapper id="results" className="pt-12 pb-20 md:pt-16 md:pb-28 relative overflow-hidden">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <Stats />
+          <Link
+            href={CALCULATOR_PATH}
+            className="group mt-4 flex flex-col gap-5 rounded-xl border border-primary bg-primary p-6 shadow-[var(--highlight-hairline),var(--elevate-sm)] transition-[border-color,transform] duration-200 hover:border-secondary active:scale-[0.995] sm:flex-row sm:items-center sm:justify-between sm:p-7"
+          >
+            <div className="flex items-start gap-4">
+              <Calculator className="mt-0.5 size-8 shrink-0 stroke-[1.75px] text-amber-500" aria-hidden="true" />
+              <div>
+                <h3 className="text-xl font-semibold tracking-[-0.02em] text-primary">
+                  What would AI save your business?
+                </h3>
+                <p className="mt-1.5 max-w-[52ch] text-[15px] leading-relaxed text-secondary">
+                  The AI savings calculator turns your weekly hours into hours back and dollars saved, across six areas. Two steps, about a minute.
+                </p>
+              </div>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-1.5 text-[15px] font-medium text-primary">
+              Open the calculator
+              <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+            </span>
+          </Link>
           <button type="button" onClick={scrollToInputField} className="cta-pill mt-10">
             Try for free
           </button>

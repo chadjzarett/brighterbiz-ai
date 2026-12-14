@@ -1152,3 +1152,81 @@ html.theme-revealing [data-slot='switch-thumb'] {
     transform: none;
   }
 }
+
+/* Calculator sliders. Filled track up to the thumb. */
+.calc-range {
+  --range-track: rgb(5 150 105 / 0.12);
+  --range-ink: rgb(5 150 105);
+  height: 1.5rem;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dark .calc-range {
+  --range-track: rgb(255 255 255 / 0.12);
+  --range-ink: rgb(52 211 153);
+}
+
+.calc-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--range-ink) var(--range-fill), var(--range-track) var(--range-fill));
+}
+
+.calc-range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--range-track);
+}
+
+.calc-range::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--range-ink);
+}
+
+.calc-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: calc(2px - 0.625rem);
+  border-radius: 999px;
+  background: var(--range-ink);
+  border: 3px solid rgb(var(--color-bg-primary));
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+  transition: transform 160ms var(--ease-out);
+}
+
+.calc-range::-moz-range-thumb {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  background: var(--range-ink);
+  border: 3px solid rgb(var(--color-bg-primary));
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+}
+
+.calc-range::-moz-range-thumb {
+  transition: transform 160ms var(--ease-out);
+}
+
+.calc-range:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+.calc-range:active::-moz-range-thumb {
+  transform: scale(1.12);
+}
+
+.calc-range:focus-visible {
+  outline: none;
+}
+
+.calc-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--range-ink) 30%, transparent);
+}
+
+.calc-range:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--range-ink) 30%, transparent);
+}
