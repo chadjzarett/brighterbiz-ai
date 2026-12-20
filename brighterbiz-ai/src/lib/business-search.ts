@@ -4,10 +4,10 @@ import { generateText, isStepCount } from 'ai';
 import { openai } from '@ai-sdk/openai';
 
 /**
- * Hosted web search runs on a Responses model that supports it.
- * The main chat model stays gpt-6-luna and only sees this source list.
+ * Hosted web search runs as a separate Responses call.
+ * The main chat model only sees this source list.
  */
-const SEARCH_MODEL = 'gpt-4.1-mini';
+const SEARCH_MODEL = 'gpt-6-luna';
 const MAX_SOURCES = 5;
 const MAX_SNIPPET = 220;
 
@@ -31,6 +31,7 @@ export async function searchBusiness(query: string, city?: string): Promise<Busi
   try {
     const result = await generateText({
       model: openai(SEARCH_MODEL),
+      reasoning: 'low',
       tools: {
         web_search: openai.tools.webSearch({
           searchContextSize: 'medium',
